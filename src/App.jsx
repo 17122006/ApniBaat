@@ -38,6 +38,7 @@ import {
   INITIAL_MESSAGES,
   computeHealthAssessment,
 } from './data/mockData';
+import { loadSession, saveSession, clearSession } from './utils/authSecurity';
 
 const PATIENT_NAV = [
   { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -58,12 +59,23 @@ const DOCTOR_NAV = [
 ];
 
 export default function App() {
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [role, setRole] = useState('patient'); // 'patient' | 'doctor'
+  const savedUser = useMemo(() => loadSession(), []);
+  const [isAuthenticated, setIsAuthenticated] = useState(Boolean(savedUser));
+  const [role, setRole] = useState(savedUser?.role || 'patient'); // 'patient' | 'doctor'
+  const [authPicture, setAuthPicture] = useState(savedUser?.picture || '');
   const [patientView, setPatientView] = useState('dashboard');
   const [doctorView, setDoctorView] = useState('doctor-panel');
 
-  const [patient, setPatient] = useState(INITIAL_PATIENT);
+  const [patient, setPatient] = useState(() =>
+    savedUser?.role === 'patient'
+      ? {
+          ...INITIAL_PATIENT,
+          name: savedUser.name || INITIAL_PATIENT.name,
+          email: savedUser.email || INITIAL_PATIENT.email,
+          age: savedUser.age || INITIAL_PATIENT.age,
+        }
+      : INITIAL_PATIENT
+  );
   const [doctor] = useState(INITIAL_DOCTOR);
   const [reports, setReports] = useState(INITIAL_PATIENT_REPORTS);
   const [appointments] = useState(INITIAL_APPOINTMENTS);
@@ -82,25 +94,45 @@ export default function App() {
     }, 3200);
   };
 
-  const handleLogin = ({ role: nextRole, name, email, age }) => {
+  const handleLogin = ({ role: nextRole, name, email, age, picture = '', provider = 'password' }) => {
     setRole(nextRole);
+    setAuthPicture(picture);
+    const resolvedName = nextRole === 'doctor' ? doctor.name : name || patient.name;
+    const resolvedEmail = nextRole === 'doctor' ? doctor.email : email || patient.email;
+    const resolvedAge = age || patient.age;
+
     if (nextRole === 'patient') {
       setPatient((prev) => ({
         ...prev,
-        name: name || prev.name,
-        email: email || prev.email,
-        age: age || prev.age,
+        name: resolvedName,
+        email: resolvedEmail,
+        age: resolvedAge,
       }));
       setPatientView('dashboard');
     } else {
       setDoctorView('doctor-panel');
     }
+
+    saveSession({
+      role: nextRole,
+      name: resolvedName,
+      email: resolvedEmail,
+      age: resolvedAge,
+      picture,
+      provider,
+    });
     setIsAuthenticated(true);
     setUserMenuOpen(false);
-    showToast(`Welcome back, ${nextRole === 'doctor' ? doctor.name : name || patient.name}!`);
+    showToast(
+      provider === 'google'
+        ? `Signed in securely via Gmail as ${resolvedName}!`
+        : `Welcome back, ${resolvedName}!`
+    );
   };
 
   const handleLogout = () => {
+    clearSession();
+    setAuthPicture('');
     setIsAuthenticated(false);
     setUserMenuOpen(false);
     setMobileNavOpen(false);
@@ -247,7 +279,18 @@ export default function App() {
               className="user-pill"
               onClick={() => setUserMenuOpen((prev) => !prev)}
             >
-              {role === 'patient' ? <AvatarSinchana size={30} /> : <AvatarDoctor size={30} />}
+              {authPicture && role === 'patient' ? (
+                <img
+                  src={authPicture}
+                  alt={patient.name}
+                  referrerPolicy="no-referrer"
+                  style={{ width: 30, height: 30, borderRadius: '50%', objectFit: 'cover' }}
+                />
+              ) : role === 'patient' ? (
+                <AvatarSinchana size={30} />
+              ) : (
+                <AvatarDoctor size={30} />
+              )}
               <span className="user-pill-name">
                 {role === 'patient' ? `Hi, ${patient.name}` : doctor.name}
               </span>
