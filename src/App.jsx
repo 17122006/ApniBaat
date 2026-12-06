@@ -1,0 +1,398 @@
+import React, { useMemo, useState } from 'react';
+import {
+  LayoutDashboard,
+  CalendarHeart,
+  Utensils,
+  FileText,
+  Stethoscope,
+  Settings,
+  LogOut,
+  Search,
+  TrendingUp,
+  ChevronDown,
+  Menu,
+  UserCheck,
+  CalendarClock,
+  MessageSquare,
+  ArrowLeftRight,
+  CheckCircle2,
+} from 'lucide-react';
+import AuthScreen from './components/AuthScreen';
+import { LotusLogo, AvatarSinchana, AvatarDoctor } from './components/Illustrations';
+import {
+  DashboardView,
+  TrackCycleView,
+  HealthAnalysisView,
+  DietPlanView,
+  HealthReportView,
+  ConsultDoctorView,
+  ProgressView,
+  SettingsView,
+} from './components/PatientViews';
+import { DoctorPortalView } from './components/DoctorViews';
+import {
+  INITIAL_PATIENT,
+  INITIAL_DOCTOR,
+  INITIAL_PATIENT_REPORTS,
+  INITIAL_APPOINTMENTS,
+  INITIAL_MESSAGES,
+  computeHealthAssessment,
+} from './data/mockData';
+
+const PATIENT_NAV = [
+  { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
+  { id: 'track-cycle', label: 'Track Cycle', icon: CalendarHeart },
+  { id: 'health-analysis', label: 'Health Analysis', icon: Search },
+  { id: 'diet-plans', label: 'Diet Plans', icon: Utensils },
+  { id: 'health-report', label: 'Health Report', icon: FileText },
+  { id: 'progress', label: 'Progress', icon: TrendingUp },
+  { id: 'consult-doctor', label: 'Consult Doctor', icon: Stethoscope },
+  { id: 'settings', label: 'Settings', icon: Settings },
+];
+
+const DOCTOR_NAV = [
+  { id: 'doctor-panel', label: 'Doctor Panel', icon: UserCheck },
+  { id: 'patient-reports', label: 'Patient Reports', icon: FileText },
+  { id: 'appointments', label: 'Appointments', icon: CalendarClock },
+  { id: 'messages', label: 'Messages', icon: MessageSquare },
+];
+
+export default function App() {
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [role, setRole] = useState('patient'); // 'patient' | 'doctor'
+  const [patientView, setPatientView] = useState('dashboard');
+  const [doctorView, setDoctorView] = useState('doctor-panel');
+
+  const [patient, setPatient] = useState(INITIAL_PATIENT);
+  const [doctor] = useState(INITIAL_DOCTOR);
+  const [reports, setReports] = useState(INITIAL_PATIENT_REPORTS);
+  const [appointments] = useState(INITIAL_APPOINTMENTS);
+  const [messages, setMessages] = useState(INITIAL_MESSAGES);
+
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const [toast, setToast] = useState('');
+
+  const assessment = useMemo(() => computeHealthAssessment(patient), [patient]);
+
+  const showToast = (msg) => {
+    setToast(msg);
+    setTimeout(() => {
+      setToast((prev) => (prev === msg ? '' : prev));
+    }, 3200);
+  };
+
+  const handleLogin = ({ role: nextRole, name, email, age }) => {
+    setRole(nextRole);
+    if (nextRole === 'patient') {
+      setPatient((prev) => ({
+        ...prev,
+        name: name || prev.name,
+        email: email || prev.email,
+        age: age || prev.age,
+      }));
+      setPatientView('dashboard');
+    } else {
+      setDoctorView('doctor-panel');
+    }
+    setIsAuthenticated(true);
+    setUserMenuOpen(false);
+    showToast(`Welcome back, ${nextRole === 'doctor' ? doctor.name : name || patient.name}!`);
+  };
+
+  const handleLogout = () => {
+    setIsAuthenticated(false);
+    setUserMenuOpen(false);
+    setMobileNavOpen(false);
+  };
+
+  const handleSwitchPortal = () => {
+    const nextRole = role === 'patient' ? 'doctor' : 'patient';
+    setRole(nextRole);
+    setUserMenuOpen(false);
+    setMobileNavOpen(false);
+    showToast(
+      nextRole === 'doctor'
+        ? 'Switched to Doctor Portal (Dr. Mehta)'
+        : `Switched to Patient Portal (${patient.name})`
+    );
+  };
+
+  const handleSaveCycle = (cycleData) => {
+    setPatient((prev) => ({
+      ...prev,
+      ...cycleData,
+    }));
+    showToast('Cycle details saved! Health Analysis updated.');
+  };
+
+  const handleUpdateNextWeek = () => {
+    const nextWk = patient.currentWeek >= 4 ? 1 : patient.currentWeek + 1;
+    setPatient((prev) => ({ ...prev, currentWeek: nextWk }));
+    showToast(`Updated routine to Week ${nextWk}!`);
+  };
+
+  const handleSendReportToDoctor = ({ fileName, notes }) => {
+    const newReport = {
+      id: `rep-${Date.now()}`,
+      patientName: patient.name,
+      age: patient.age,
+      cycleLength: patient.cycleLength,
+      lastUpdated: 'Today',
+      fileName,
+      notes,
+      riskProbability: assessment.probability,
+      pcosRisk: assessment.pcosRisk,
+      cystRisk: assessment.cystRisk,
+      healthStatus: assessment.healthStatus,
+      findings: assessment.insights,
+      recommendations: ['Pending specialist review'],
+      status: 'Pending Review',
+    };
+    setReports((prev) => [newReport, ...prev]);
+    showToast('Health report sent to Dr. Mehta!');
+  };
+
+  const handleSendMessage = ({ sender, recipient, text }) => {
+    const newMsg = {
+      id: `msg-${Date.now()}`,
+      sender,
+      recipient,
+      time: 'Just now',
+      text,
+    };
+    setMessages((prev) => [...prev, newMsg]);
+    showToast('Message sent!');
+  };
+
+  const handleAddRecommendation = (reportId, recText) => {
+    setReports((prev) =>
+      prev.map((r) =>
+        r.id === reportId
+          ? {
+              ...r,
+              status: 'Reviewed',
+              recommendations: [...r.recommendations.filter((x) => x !== 'Pending specialist review'), recText],
+            }
+          : r
+      )
+    );
+    showToast('Clinical recommendation added!');
+  };
+
+  const handleMarkReviewed = (reportId) => {
+    setReports((prev) =>
+      prev.map((r) => (r.id === reportId ? { ...r, status: 'Reviewed' } : r))
+    );
+    showToast('Report marked as Reviewed.');
+  };
+
+  const handleUpdateProfile = (profileUpdates) => {
+    setPatient((prev) => ({ ...prev, ...profileUpdates }));
+    showToast('Profile settings saved!');
+  };
+
+  if (!isAuthenticated) {
+    return <AuthScreen onLogin={handleLogin} />;
+  }
+
+  const navItems = role === 'patient' ? PATIENT_NAV : DOCTOR_NAV;
+  const activeNavId = role === 'patient' ? patientView : doctorView;
+  const pendingCount = reports.filter((r) => r.status !== 'Reviewed').length;
+
+  return (
+    <div className="app-shell">
+      <div className="app-frame">
+        {/* Topbar */}
+        <header className="topbar">
+          <div className="topbar-left">
+            <button
+              type="button"
+              className="mobile-menu-btn"
+              aria-label="Toggle navigation"
+              onClick={() => setMobileNavOpen((prev) => !prev)}
+            >
+              <Menu size={20} />
+            </button>
+            <div
+              className="brand-lockup"
+              role="button"
+              tabIndex={0}
+              onClick={() => (role === 'patient' ? setPatientView('dashboard') : setDoctorView('doctor-panel'))}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  if (role === 'patient') setPatientView('dashboard');
+                  else setDoctorView('doctor-panel');
+                }
+              }}
+            >
+              <LotusLogo size={32} />
+              <span className="brand-wordmark">ApniBaat</span>
+            </div>
+          </div>
+
+          <div className="topbar-right">
+            <button
+              type="button"
+              className="role-switch-pill"
+              onClick={handleSwitchPortal}
+              title="Switch between Patient and Doctor views"
+            >
+              <ArrowLeftRight size={14} />
+              {role === 'patient' ? 'Switch to Doctor View' : 'Switch to Patient View'}
+            </button>
+
+            <button
+              type="button"
+              className="user-pill"
+              onClick={() => setUserMenuOpen((prev) => !prev)}
+            >
+              {role === 'patient' ? <AvatarSinchana size={30} /> : <AvatarDoctor size={30} />}
+              <span className="user-pill-name">
+                {role === 'patient' ? `Hi, ${patient.name}` : doctor.name}
+              </span>
+              <ChevronDown size={15} color="#7B48A3" />
+            </button>
+
+            {userMenuOpen && (
+              <div className="user-dropdown">
+                <button type="button" className="user-dropdown-item" onClick={handleSwitchPortal}>
+                  <ArrowLeftRight size={15} />
+                  {role === 'patient' ? 'Open Doctor Portal' : 'Open Patient Portal'}
+                </button>
+                {role === 'patient' && (
+                  <button
+                    type="button"
+                    className="user-dropdown-item"
+                    onClick={() => {
+                      setPatientView('settings');
+                      setUserMenuOpen(false);
+                    }}
+                  >
+                    <Settings size={15} /> Profile Settings
+                  </button>
+                )}
+                <button type="button" className="user-dropdown-item danger" onClick={handleLogout}>
+                  <LogOut size={15} /> Logout
+                </button>
+              </div>
+            )}
+          </div>
+        </header>
+
+        {/* Body */}
+        <div className="workspace-body">
+          <aside className={`sidebar ${mobileNavOpen ? 'open' : ''}`}>
+            <nav className="sidebar-nav" aria-label="Main navigation">
+              {navItems.map((item) => {
+                const Icon = item.icon;
+                const isActive = activeNavId === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    className={`nav-item ${isActive ? 'active' : ''}`}
+                    onClick={() => {
+                      if (role === 'patient') setPatientView(item.id);
+                      else setDoctorView(item.id);
+                      setMobileNavOpen(false);
+                    }}
+                  >
+                    <Icon size={18} />
+                    <span>{item.label}</span>
+                    {role === 'doctor' && item.id === 'patient-reports' && pendingCount > 0 && (
+                      <span className="sidebar-badge">{pendingCount}</span>
+                    )}
+                  </button>
+                );
+              })}
+            </nav>
+
+            <div>
+              <button
+                type="button"
+                className="nav-item logout-item"
+                onClick={handleLogout}
+              >
+                <LogOut size={18} />
+                <span>Logout</span>
+              </button>
+            </div>
+          </aside>
+
+          <main className="main-content">
+            {role === 'patient' ? (
+              <>
+                {patientView === 'dashboard' && (
+                  <DashboardView
+                    patient={patient}
+                    assessment={assessment}
+                    onNavigate={setPatientView}
+                  />
+                )}
+                {patientView === 'track-cycle' && (
+                  <TrackCycleView
+                    patient={patient}
+                    assessment={assessment}
+                    onSaveCycle={handleSaveCycle}
+                    onNavigate={setPatientView}
+                  />
+                )}
+                {patientView === 'health-analysis' && (
+                  <HealthAnalysisView
+                    patient={patient}
+                    assessment={assessment}
+                    onNavigate={setPatientView}
+                  />
+                )}
+                {patientView === 'diet-plans' && (
+                  <DietPlanView
+                    currentWeek={patient.currentWeek}
+                    onSelectWeek={(wk) => setPatient((prev) => ({ ...prev, currentWeek: wk }))}
+                    onUpdateNextWeek={handleUpdateNextWeek}
+                  />
+                )}
+                {patientView === 'health-report' && (
+                  <HealthReportView
+                    patient={patient}
+                    assessment={assessment}
+                    onDownloadPdf={() => showToast('Preparing printable Health Report PDF...')}
+                  />
+                )}
+                {patientView === 'progress' && <ProgressView />}
+                {patientView === 'consult-doctor' && (
+                  <ConsultDoctorView
+                    patient={patient}
+                    messages={messages}
+                    onSendReport={handleSendReportToDoctor}
+                    onSendMessage={handleSendMessage}
+                  />
+                )}
+                {patientView === 'settings' && (
+                  <SettingsView patient={patient} onUpdateProfile={handleUpdateProfile} />
+                )}
+              </>
+            ) : (
+              <DoctorPortalView
+                activeTab={doctorView}
+                reports={reports}
+                appointments={appointments}
+                messages={messages}
+                onAddRecommendation={handleAddRecommendation}
+                onMarkReviewed={handleMarkReviewed}
+                onSendMessage={handleSendMessage}
+              />
+            )}
+          </main>
+        </div>
+      </div>
+
+      {toast && (
+        <div className="toast-pill" role="status">
+          <CheckCircle2 size={18} />
+          <span>{toast}</span>
+        </div>
+      )}
+    </div>
+  );
+}
