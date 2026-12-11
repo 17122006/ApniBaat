@@ -19,16 +19,14 @@ import {
 } from 'lucide-react';
 import AuthScreen from './components/AuthScreen';
 import { LotusLogo, AvatarSinchana, AvatarDoctor } from './components/Illustrations';
-import {
-  DashboardView,
-  TrackCycleView,
-  HealthAnalysisView,
-  DietPlanView,
-  HealthReportView,
-  ConsultDoctorView,
-  ProgressView,
-  SettingsView,
-} from './components/PatientViews';
+import DashboardView from './components/patient/DashboardView';
+import TrackCycleView from './components/patient/TrackCycleView';
+import HealthAnalysisView from './components/patient/HealthAnalysisView';
+import DietPlanView from './components/patient/DietPlanView';
+import HealthReportView from './components/patient/HealthReportView';
+import ConsultDoctorView from './components/patient/ConsultDoctorView';
+import ProgressView from './components/patient/ProgressView';
+import SettingsView from './components/patient/SettingsView';
 import { DoctorPortalView } from './components/DoctorViews';
 import {
   INITIAL_PATIENT,
@@ -284,7 +282,7 @@ export default function App() {
                   src={authPicture}
                   alt={patient.name}
                   referrerPolicy="no-referrer"
-                  style={{ width: 30, height: 30, borderRadius: '50%', objectFit: 'cover' }}
+                  className="user-pill-avatar"
                 />
               ) : role === 'patient' ? (
                 <AvatarSinchana size={30} />

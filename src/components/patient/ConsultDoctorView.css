@@ -1,0 +1,85 @@
+/* File Upload Box */
+.file-upload-box {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1.5px dashed var(--purple-mid);
+  border-radius: 14px;
+  background: #faf6fe;
+  cursor: pointer;
+}
+
+.file-upload-btn {
+  background: #ffffff;
+  border: 1px solid var(--border-strong);
+  color: var(--purple-deep);
+  padding: 7px 14px;
+  border-radius: 9px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.file-upload-name {
+  font-size: 0.86rem;
+  color: var(--text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.consult-auto-attach-row {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 4px;
+}
+
+.consult-doctor-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(155deg, #ffffff 0%, #f6effd 100%);
+}
+
+.consult-doctor-caption {
+  font-size: 0.86rem;
+  color: var(--text-secondary);
+  text-align: center;
+  margin-top: 6px;
+}
+
+.consult-thread-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.consult-message-bubble {
+  padding: 11px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--border-soft);
+}
+
+.consult-message-bubble.doctor {
+  background: #f4ebfd;
+}
+
+.consult-message-bubble.patient {
+  background: #fdf2f8;
+}
+
+.consult-message-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8rem;
+  margin-bottom: 4px;
+}
+
+.consult-message-form {
+  display: flex;
+  gap: 10px;
+}

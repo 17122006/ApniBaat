@@ -9,6 +9,7 @@ import {
   Plus,
   Send,
 } from 'lucide-react';
+import './DoctorViews.css';
 
 export function DoctorPortalView({
   activeTab,

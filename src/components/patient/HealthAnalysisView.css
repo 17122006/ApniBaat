@@ -1,0 +1,27 @@
+.analysis-gauge-card {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 28px 20px;
+}
+
+.analysis-insights-card {
+  background: linear-gradient(155deg, #fff6fb 0%, #f6edfd 100%);
+}
+
+.analysis-insights-footer {
+  padding-top: 14px;
+  border-top: 1px dashed var(--border-strong);
+}
+
+.analysis-symptoms-note {
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+  margin-bottom: 10px;
+}
+
+.analysis-disclaimer-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}

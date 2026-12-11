@@ -14,6 +14,7 @@ import {
   X,
 } from 'lucide-react';
 import { LotusLogo, WomanFloralIllustration } from './Illustrations';
+import './AuthScreen.css';
 import {
   isValidEmail,
   isGmailAddress,

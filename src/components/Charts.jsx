@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Heart } from 'lucide-react';
+import './Charts.css';
 
 export function HealthJourneyWaveChart({ points }) {
   const width = 640;
@@ -25,8 +25,8 @@ export function HealthJourneyWaveChart({ points }) {
   const last = coords[coords.length - 1];
 
   return (
-    <div style={{ width: '100%', overflow: 'hidden' }}>
-      <svg viewBox={`0 0 ${width} ${height}`} style={{ width: '100%', height: '130px', display: 'block' }}>
+    <div className="journey-chart-wrap">
+      <svg viewBox={`0 0 ${width} ${height}`} className="journey-chart-svg">
         <defs>
           <linearGradient id="journeyGrad" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stopColor="#A774D8" stopOpacity="0.34" />
@@ -59,8 +59,8 @@ export function DonutRiskGauge({ percentage, label = 'Probability of Endometrios
   const dashOffset = circumference - (percentage / 100) * circumference;
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
-      <div style={{ position: 'relative', width: size, height: size }}>
+    <div className="donut-gauge-wrap">
+      <div className="donut-gauge-ring">
         <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
           <defs>
             <linearGradient id="riskRingGrad" x1="0" y1="0" x2="1" y2="1">
@@ -91,24 +91,9 @@ export function DonutRiskGauge({ percentage, label = 'Probability of Endometrios
             style={{ transition: 'stroke-dashoffset 0.6s ease' }}
           />
         </svg>
-        <div
-          style={{
-            position: 'absolute',
-            inset: 0,
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            justifyContent: 'center',
-            textAlign: 'center',
-            padding: '0 26px',
-          }}
-        >
-          <span style={{ fontSize: '2.4rem', fontWeight: 800, color: '#3F2556', lineHeight: 1.05 }}>
-            {percentage}%
-          </span>
-          <span style={{ fontSize: '0.82rem', fontWeight: 600, color: '#68587A', marginTop: 4 }}>
-            {label}
-          </span>
+        <div className="donut-gauge-center">
+          <span className="donut-gauge-value">{percentage}%</span>
+          <span className="donut-gauge-label">{label}</span>
         </div>
       </div>
     </div>
@@ -137,8 +122,8 @@ export function ProgressLineChart({ data, yTicks = [10, 20, 30, 40], maxVal = 42
   const areaPath = `${linePath} L ${points[points.length - 1].x} ${padTop + plotH} L ${points[0].x} ${padTop + plotH} Z`;
 
   return (
-    <div style={{ position: 'relative', width: '100%' }}>
-      <svg viewBox={`0 0 ${width} ${height}`} style={{ width: '100%', height: 'auto', display: 'block' }}>
+    <div className="progress-chart-wrap">
+      <svg viewBox={`0 0 ${width} ${height}`} className="progress-chart-svg">
         <defs>
           <linearGradient id="progressAreaGrad" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stopColor="#9461BF" stopOpacity="0.28" />
@@ -192,18 +177,7 @@ export function ProgressLineChart({ data, yTicks = [10, 20, 30, 40], maxVal = 42
       </svg>
 
       {hoveredIdx !== null && points[hoveredIdx] && (
-        <div
-          style={{
-            marginTop: 8,
-            padding: '8px 12px',
-            borderRadius: 10,
-            background: '#FAF5FE',
-            border: '1px solid #E5D4F8',
-            fontSize: '0.84rem',
-            color: '#4E266B',
-            fontWeight: 600,
-          }}
-        >
+        <div className="progress-chart-tooltip">
           <strong>{points[hoveredIdx].label}:</strong> Regularity Score {points[hoveredIdx].score}/40 —{' '}
           {points[hoveredIdx].note}
         </div>

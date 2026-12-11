@@ -1,0 +1,59 @@
+/* Symptom Pills */
+.symptom-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.symptom-chip {
+  padding: 8px 14px;
+  border-radius: 11px;
+  border: 1.5px solid var(--border-soft);
+  background: #faf6fe;
+  color: var(--text-secondary);
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.symptom-chip:hover {
+  border-color: var(--purple-mid);
+  color: var(--purple-deep);
+}
+
+.symptom-chip.selected {
+  background: linear-gradient(135deg, #ebe0fa 0%, #f6e1f2 100%);
+  border-color: var(--purple-main);
+  color: var(--purple-deep);
+  box-shadow: 0 3px 10px rgba(123, 72, 163, 0.15);
+}
+
+.track-cycle-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+
+.track-cycle-status-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 14px;
+  background: linear-gradient(160deg, #ffffff 0%, #f9f3fe 100%);
+}
+
+.track-cycle-status-title {
+  font-size: 1.18rem;
+  font-weight: 700;
+  color: var(--purple-deep);
+}
+
+.track-cycle-status-note {
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+  max-width: 260px;
+}

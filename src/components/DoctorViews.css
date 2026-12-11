@@ -1,0 +1,63 @@
+.doctor-overview-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  background: linear-gradient(135deg, #ffffff 0%, #f9f3fe 100%);
+}
+
+.doctor-overview-meta {
+  display: flex;
+  gap: 36px;
+  flex-wrap: wrap;
+}
+
+.doctor-meta-label {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+.doctor-patient-name {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #d6336c;
+  margin-top: 2px;
+}
+
+.doctor-updated-date {
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-top: 2px;
+}
+
+.doctor-report-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.doctor-notes-box {
+  background: #faf6fe;
+  padding: 14px;
+  border-radius: 14px;
+  margin-bottom: 18px;
+}
+
+.doctor-message-item {
+  padding: 12px 15px;
+  border-radius: 14px;
+  border: 1px solid var(--border-soft);
+}
+
+.doctor-message-item.from-doctor {
+  background: #f4ebfd;
+}
+
+.doctor-message-item.from-patient {
+  background: #fdf2f8;
+}
