@@ -15,7 +15,7 @@ import {
 } from 'lucide-react';
 import './CystDetectionView.css';
 
-const API_BASE = import.meta.env.VITE_CYST_API_URL || 'http://127.0.0.1:5000';
+const API_BASE = import.meta.env.VITE_CYST_API_URL || 'https://apnibaat-cyst-api.onrender.com';
 const ALLOWED_EXTENSIONS = ['jpg', 'jpeg', 'png', 'webp'];
 const MAX_FILE_BYTES = 10 * 1024 * 1024;
 
