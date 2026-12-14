@@ -1,5 +1,5 @@
 import React from 'react';
-import { Search, FileText, CheckCircle2, ArrowRight, Info } from 'lucide-react';
+import { Search, FileText, CheckCircle2, ArrowRight, Info, ScanSearch } from 'lucide-react';
 import { DonutRiskGauge } from '../Charts';
 import './HealthAnalysisView.css';
 
@@ -18,13 +18,22 @@ export default function HealthAnalysisView({ assessment, patient, onNavigate }) 
             </p>
           </div>
         </div>
-        <button
-          type="button"
-          className="btn-secondary"
-          onClick={() => onNavigate('health-report')}
-        >
-          <FileText size={16} /> Open Full Report
-        </button>
+        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+          <button
+            type="button"
+            className="btn-secondary"
+            onClick={() => onNavigate('cyst-detection')}
+          >
+            <ScanSearch size={16} /> Cyst Detection
+          </button>
+          <button
+            type="button"
+            className="btn-secondary"
+            onClick={() => onNavigate('health-report')}
+          >
+            <FileText size={16} /> Open Full Report
+          </button>
+        </div>
       </div>
 
       <div className="grid-2">

@@ -8,6 +8,7 @@ import {
   Settings,
   LogOut,
   Search,
+  ScanSearch,
   TrendingUp,
   ChevronDown,
   Menu,
@@ -22,6 +23,7 @@ import { LotusLogo, AvatarSinchana, AvatarDoctor } from './components/Illustrati
 import DashboardView from './components/patient/DashboardView';
 import TrackCycleView from './components/patient/TrackCycleView';
 import HealthAnalysisView from './components/patient/HealthAnalysisView';
+import CystDetectionView from './components/patient/CystDetectionView';
 import DietPlanView from './components/patient/DietPlanView';
 import HealthReportView from './components/patient/HealthReportView';
 import ConsultDoctorView from './components/patient/ConsultDoctorView';
@@ -42,6 +44,7 @@ const PATIENT_NAV = [
   { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { id: 'track-cycle', label: 'Track Cycle', icon: CalendarHeart },
   { id: 'health-analysis', label: 'Health Analysis', icon: Search },
+  { id: 'cyst-detection', label: 'Cyst Detection', icon: ScanSearch },
   { id: 'diet-plans', label: 'Diet Plans', icon: Utensils },
   { id: 'health-report', label: 'Health Report', icon: FileText },
   { id: 'progress', label: 'Progress', icon: TrendingUp },
@@ -384,6 +387,20 @@ export default function App() {
                     patient={patient}
                     assessment={assessment}
                     onNavigate={setPatientView}
+                  />
+                )}
+                {patientView === 'cyst-detection' && (
+                  <CystDetectionView
+                    patient={patient}
+                    onNavigate={setPatientView}
+                    onShareScanWithDoctor={handleSendReportToDoctor}
+                    onScanComplete={(scan) =>
+                      showToast(
+                        scan.count > 0
+                          ? `Scan complete: ${scan.count} region${scan.count > 1 ? 's' : ''} detected.`
+                          : 'Scan complete: No cyst regions flagged.'
+                      )
+                    }
                   />
                 )}
                 {patientView === 'diet-plans' && (

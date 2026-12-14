@@ -1,0 +1,520 @@
+/* Cyst Detection Page */
+.cyst-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 13px;
+  border-radius: var(--radius-pill);
+  font-size: 0.8rem;
+  font-weight: 700;
+  border: 1px solid var(--border-soft);
+  background: #ffffff;
+  color: var(--text-secondary);
+}
+
+.cyst-status-pill.online {
+  background: #e9faf3;
+  border-color: #bfead5;
+  color: #1c8554;
+}
+
+.cyst-status-pill.offline {
+  background: #fff7e8;
+  border-color: #f6dcab;
+  color: #b56506;
+}
+
+.cyst-status-pill.checking {
+  background: var(--bg-lavender-soft);
+  border-color: var(--border-strong);
+  color: var(--purple-deep);
+}
+
+.cyst-status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.cyst-status-refresh {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  color: inherit;
+  cursor: pointer;
+  padding: 2px;
+  border-radius: 50%;
+  opacity: 0.8;
+}
+
+.cyst-status-refresh:hover {
+  opacity: 1;
+  background: rgba(0, 0, 0, 0.06);
+}
+
+.cyst-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.cyst-workspace-grid {
+  display: grid;
+  grid-template-columns: 0.95fr 1.25fr;
+  gap: 20px;
+  align-items: start;
+}
+
+/* Upload Card */
+.cyst-upload-card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.cyst-dropzone {
+  position: relative;
+  border: 2px dashed var(--purple-mid);
+  border-radius: 18px;
+  background: linear-gradient(160deg, #fcf9ff 0%, #f5ecfd 100%);
+  padding: 28px 20px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  transition: border-color 0.18s ease, background 0.18s ease, transform 0.18s ease;
+}
+
+.cyst-dropzone:hover,
+.cyst-dropzone.dragging {
+  border-color: var(--purple-deep);
+  background: linear-gradient(160deg, #f8f0ff 0%, #f1e3fc 100%);
+  transform: translateY(-1px);
+}
+
+.cyst-dropzone-icon {
+  width: 54px;
+  height: 54px;
+  border-radius: 16px;
+  background: #ffffff;
+  color: var(--purple-main);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 20px rgba(123, 72, 163, 0.14);
+}
+
+.cyst-dropzone-title {
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.cyst-dropzone-hint {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  line-height: 1.45;
+}
+
+.cyst-preview-frame {
+  border: 1px solid var(--border-soft);
+  border-radius: 16px;
+  overflow: hidden;
+  background: #1c1326;
+}
+
+.cyst-preview-img {
+  width: 100%;
+  max-height: 270px;
+  object-fit: contain;
+  display: block;
+}
+
+.cyst-file-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  background: #faf6fe;
+  border: 1px solid var(--border-soft);
+  border-radius: 12px;
+}
+
+.cyst-file-info {
+  min-width: 0;
+}
+
+.cyst-file-name {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cyst-file-size {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+
+.cyst-upload-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.cyst-upload-actions .btn-primary {
+  flex: 1;
+}
+
+.cyst-privacy-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  background: #faf7fd;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border-soft);
+}
+
+.cyst-error-box {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #fdf0f4;
+  border: 1px solid #f6c4d4;
+  color: #9f224b;
+  font-size: 0.86rem;
+  line-height: 1.45;
+}
+
+/* Results Card */
+.cyst-result-card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-height: 440px;
+}
+
+.cyst-result-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.cyst-empty-state {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 24px 16px;
+  gap: 16px;
+}
+
+.cyst-empty-badge {
+  width: 66px;
+  height: 66px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, #f3e8ff 0%, #fdeaf3 100%);
+  color: var(--purple-main);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cyst-empty-title {
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.cyst-empty-desc {
+  max-width: 420px;
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.cyst-steps-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  width: 100%;
+  margin-top: 6px;
+}
+
+.cyst-step-chip {
+  background: #faf7fe;
+  border: 1px solid var(--border-soft);
+  border-radius: 14px;
+  padding: 12px 10px;
+  text-align: left;
+}
+
+.cyst-step-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--purple-light);
+  color: var(--purple-deep);
+  font-size: 0.75rem;
+  font-weight: 800;
+  margin-bottom: 6px;
+}
+
+.cyst-step-label {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.cyst-step-sub {
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+
+/* Loading state */
+.cyst-loading-box {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 40px 20px;
+  text-align: center;
+}
+
+.cyst-spinner {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 4px solid var(--purple-light);
+  border-top-color: var(--purple-main);
+  animation: cystSpin 0.85s linear infinite;
+}
+
+@keyframes cystSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Visual Viewer */
+.cyst-viewer-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+.cyst-viewer-grid.split {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.cyst-image-panel {
+  border-radius: 16px;
+  border: 1px solid var(--border-soft);
+  background: #170f21;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.cyst-image-panel-label {
+  padding: 7px 12px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #f3e8ff;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.cyst-image-panel img {
+  width: 100%;
+  max-height: 320px;
+  object-fit: contain;
+  display: block;
+}
+
+/* Findings list */
+.cyst-metrics-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.cyst-metric-box {
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #faf6fe;
+  border: 1px solid var(--border-soft);
+}
+
+.cyst-metric-label {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.cyst-metric-value {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--purple-deep);
+  margin-top: 4px;
+}
+
+.cyst-findings-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cyst-finding-item {
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--border-soft);
+  background: linear-gradient(145deg, #ffffff 0%, #fcf8ff 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cyst-finding-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.cyst-finding-name {
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.cyst-finding-tag {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--purple-main);
+  background: var(--bg-lavender-soft);
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  margin-left: 8px;
+}
+
+.cyst-confidence-val {
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: var(--purple-deep);
+}
+
+.cyst-confidence-track {
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background: #efe5fa;
+  overflow: hidden;
+}
+
+.cyst-confidence-fill {
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(90deg, #e05c97 0%, #7b48a3 100%);
+  transition: width 0.35s ease;
+}
+
+.cyst-result-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-top: 6px;
+}
+
+/* Session History */
+.cyst-history-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 12px;
+}
+
+.cyst-history-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 1px solid var(--border-soft);
+  background: #fcfaff;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.16s ease, transform 0.16s ease;
+}
+
+.cyst-history-card:hover {
+  border-color: var(--purple-main);
+  transform: translateY(-1px);
+}
+
+.cyst-history-thumb {
+  width: 50px;
+  height: 50px;
+  border-radius: 10px;
+  object-fit: cover;
+  background: #170f21;
+  flex-shrink: 0;
+}
+
+.cyst-history-meta {
+  min-width: 0;
+  flex: 1;
+}
+
+.cyst-history-file {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cyst-history-sub {
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+  margin-top: 3px;
+}
+
+@media (max-width: 1020px) {
+  .cyst-workspace-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .cyst-steps-row,
+  .cyst-metrics-row,
+  .cyst-viewer-grid.split {
+    grid-template-columns: 1fr;
+  }
+}

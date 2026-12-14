@@ -27,6 +27,13 @@ export default function DashboardView({ patient, assessment, onNavigate }) {
             >
               View Risk Analysis
             </button>
+            <button
+              type="button"
+              className="btn-secondary"
+              onClick={() => onNavigate('cyst-detection')}
+            >
+              Cyst Detection
+            </button>
           </div>
         </div>
         <div className="welcome-illustration-wrap">
