@@ -13,6 +13,7 @@ import './DoctorViews.css';
 
 export function DoctorPortalView({
   activeTab,
+  doctor,
   reports,
   appointments,
   messages,
@@ -25,6 +26,8 @@ export function DoctorPortalView({
   const [newRec, setNewRec] = useState('');
   const [replyText, setReplyText] = useState('');
 
+  const doctorName = doctor?.name || 'Dr. Mehta';
+  const doctorSpecialty = doctor?.specialty || 'Obstetrics & Gynecology';
   const activeReport = reports.find((r) => r.id === selectedReportId) || reports[0];
 
   const handleAddRecSubmit = (e) => {
@@ -38,7 +41,7 @@ export function DoctorPortalView({
     e.preventDefault();
     if (!replyText.trim()) return;
     onSendMessage({
-      sender: 'Dr. Mehta',
+      sender: doctorName,
       recipient: activeReport?.patientName || 'Sinchana',
       text: replyText.trim(),
     });
@@ -56,7 +59,9 @@ export function DoctorPortalView({
               </div>
               <div>
                 <h2 className="page-title">Patient Health Overview</h2>
-                <p className="page-subtitle">Clinical summary &amp; preliminary screening insights</p>
+                <p className="page-subtitle">
+                  {doctorName} • {doctorSpecialty}
+                </p>
               </div>
             </div>
             {reports.length > 1 && (
@@ -289,7 +294,8 @@ export function DoctorPortalView({
                   style={{
                     padding: '12px 15px',
                     borderRadius: 14,
-                    background: m.sender === 'Dr. Mehta' ? '#f4ebfd' : '#fdf2f8',
+                    background:
+                      m.sender === doctorName || m.sender.startsWith('Dr.') ? '#f4ebfd' : '#fdf2f8',
                     border: '1px solid var(--border-soft)',
                   }}
                 >

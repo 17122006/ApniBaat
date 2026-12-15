@@ -29,6 +29,100 @@
   justify-content: space-between;
   text-align: center;
   position: relative;
+  transition: background 0.25s ease;
+}
+
+.auth-left.doctor-theme {
+  background: linear-gradient(160deg, #e7e4fb 0%, #dbe8fc 55%, #ebd9f9 100%);
+}
+
+.portal-switcher {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 5px;
+  border-radius: 14px;
+  background: #f3ecfc;
+  border: 1px solid var(--border-soft);
+  margin-bottom: 18px;
+}
+
+.portal-switch-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.portal-switch-btn:hover {
+  color: var(--purple-deep);
+}
+
+.portal-switch-btn.active {
+  background: #ffffff;
+  color: var(--purple-deep);
+  box-shadow: 0 3px 10px rgba(90, 38, 117, 0.12);
+}
+
+.portal-switch-btn.active.doctor {
+  background: linear-gradient(135deg, #6b46a3 0%, #4b61b8 100%);
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(75, 97, 184, 0.28);
+}
+
+.doctor-portal-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: var(--radius-pill);
+  background: #eef2ff;
+  border: 1px solid #c7d2fe;
+  color: #3730a3;
+  font-size: 0.76rem;
+  font-weight: 700;
+  margin-top: 6px;
+}
+
+.btn-primary.doctor-submit {
+  background: linear-gradient(135deg, #6b46a3 0%, #4b61b8 100%);
+  box-shadow: 0 6px 18px rgba(75, 97, 184, 0.28);
+}
+
+.btn-primary.doctor-submit:hover {
+  box-shadow: 0 8px 22px rgba(75, 97, 184, 0.36);
+}
+
+.demo-cred-hint {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.portal-cross-link {
+  margin-top: 4px;
+  background: transparent;
+  border: none;
+  color: var(--purple-main);
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.portal-cross-link:hover {
+  text-decoration: underline;
 }
 
 .auth-left-brand {

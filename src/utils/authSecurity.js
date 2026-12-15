@@ -2,6 +2,10 @@ const USERS_STORAGE_KEY = 'apnibaat_users_v1';
 const SESSION_STORAGE_KEY = 'apnibaat_session_v1';
 const LOCKOUT_STORAGE_KEY = 'apnibaat_auth_lockout_v1';
 
+function getLockoutKey(portal = 'default') {
+  return `${LOCKOUT_STORAGE_KEY}_${portal}`;
+}
+
 const SESSION_DURATION_MS = 2 * 60 * 60 * 1000; // 2 hours
 const MAX_FAILED_ATTEMPTS = 5;
 const LOCKOUT_DURATION_MS = 30 * 1000; // 30 seconds
@@ -98,6 +102,8 @@ async function ensureSeededUsers() {
       email: 'dr.mehta@apnibaat.health',
       name: 'Dr. Mehta',
       age: 36,
+      specialty: 'Obstetrics & Gynecology',
+      licenseId: 'NMC-OBG-2026',
       role: 'doctor',
       provider: 'password',
       salt: doctorSalt,
@@ -109,7 +115,15 @@ async function ensureSeededUsers() {
   return seeded;
 }
 
-export async function registerLocalUser({ name, age, role, email, password }) {
+export async function registerLocalUser({
+  name,
+  age,
+  specialty = '',
+  licenseId = '',
+  role,
+  email,
+  password,
+}) {
   const normalizedEmail = email.trim().toLowerCase();
   const users = await ensureSeededUsers();
   const existing = users.find((u) => u.email === normalizedEmail);
@@ -122,7 +136,9 @@ export async function registerLocalUser({ name, age, role, email, password }) {
   const newUser = {
     email: normalizedEmail,
     name: name.trim(),
-    age: Number(age) || 20,
+    age: Number(age) || (role === 'doctor' ? 35 : 20),
+    specialty: role === 'doctor' ? specialty.trim() || 'Obstetrics & Gynecology' : '',
+    licenseId: role === 'doctor' ? licenseId.trim() : '',
     role,
     provider: 'password',
     salt,
@@ -134,18 +150,28 @@ export async function registerLocalUser({ name, age, role, email, password }) {
     name: newUser.name,
     email: newUser.email,
     age: newUser.age,
+    specialty: newUser.specialty,
+    licenseId: newUser.licenseId,
     role: newUser.role,
     provider: 'password',
   };
 }
 
-export async function verifyLocalUser({ email, password }) {
+export async function verifyLocalUser({ email, password, expectedRole }) {
   const normalizedEmail = email.trim().toLowerCase();
   const users = await ensureSeededUsers();
   const found = users.find((u) => u.email === normalizedEmail);
 
   if (!found) {
     throw new Error('Invalid email or password.');
+  }
+
+  if (expectedRole && found.role !== expectedRole) {
+    throw new Error(
+      expectedRole === 'doctor'
+        ? 'This email belongs to a Patient account. Please switch to Patient Login.'
+        : 'This email belongs to a Doctor account. Please switch to Doctor Login.'
+    );
   }
 
   if (found.provider === 'google' && !found.passwordHash) {
@@ -161,14 +187,16 @@ export async function verifyLocalUser({ email, password }) {
     name: found.name,
     email: found.email,
     age: found.age,
+    specialty: found.specialty || '',
+    licenseId: found.licenseId || '',
     role: found.role,
     provider: 'password',
   };
 }
 
-export function getLockoutState() {
+export function getLockoutState(portal = 'default') {
   try {
-    const raw = localStorage.getItem(LOCKOUT_STORAGE_KEY);
+    const raw = localStorage.getItem(getLockoutKey(portal));
     if (!raw) return { attempts: 0, lockedUntil: 0, remainingSeconds: 0 };
     const data = JSON.parse(raw);
     const now = Date.now();
@@ -180,7 +208,7 @@ export function getLockoutState() {
       };
     }
     if (data.lockedUntil && data.lockedUntil <= now) {
-      localStorage.removeItem(LOCKOUT_STORAGE_KEY);
+      localStorage.removeItem(getLockoutKey(portal));
       return { attempts: 0, lockedUntil: 0, remainingSeconds: 0 };
     }
     return { attempts: data.attempts || 0, lockedUntil: 0, remainingSeconds: 0 };
@@ -189,13 +217,13 @@ export function getLockoutState() {
   }
 }
 
-export function recordFailedAttempt() {
-  const current = getLockoutState();
+export function recordFailedAttempt(portal = 'default') {
+  const current = getLockoutState(portal);
   const nextAttempts = current.attempts + 1;
   if (nextAttempts >= MAX_FAILED_ATTEMPTS) {
     const lockedUntil = Date.now() + LOCKOUT_DURATION_MS;
     localStorage.setItem(
-      LOCKOUT_STORAGE_KEY,
+      getLockoutKey(portal),
       JSON.stringify({ attempts: nextAttempts, lockedUntil })
     );
     return {
@@ -205,14 +233,14 @@ export function recordFailedAttempt() {
     };
   }
   localStorage.setItem(
-    LOCKOUT_STORAGE_KEY,
+    getLockoutKey(portal),
     JSON.stringify({ attempts: nextAttempts, lockedUntil: 0 })
   );
   return { attempts: nextAttempts, lockedUntil: 0, remainingSeconds: 0 };
 }
 
-export function clearFailedAttempts() {
-  localStorage.removeItem(LOCKOUT_STORAGE_KEY);
+export function clearFailedAttempts(portal = 'default') {
+  localStorage.removeItem(getLockoutKey(portal));
 }
 
 export function saveSession(user) {

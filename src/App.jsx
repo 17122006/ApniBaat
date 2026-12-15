@@ -62,6 +62,19 @@ const DOCTOR_NAV = [
 export default function App() {
   const savedUser = useMemo(() => loadSession(), []);
   const [isAuthenticated, setIsAuthenticated] = useState(Boolean(savedUser));
+  const [authPortal, setAuthPortal] = useState(() => {
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      if (
+        params.get('portal') === 'doctor' ||
+        window.location.pathname.toLowerCase().includes('doctor') ||
+        window.location.hash.toLowerCase().includes('doctor')
+      ) {
+        return 'doctor';
+      }
+    }
+    return savedUser?.role === 'doctor' ? 'doctor' : 'patient';
+  });
   const [role, setRole] = useState(savedUser?.role || 'patient'); // 'patient' | 'doctor'
   const [authPicture, setAuthPicture] = useState(savedUser?.picture || '');
   const [patientView, setPatientView] = useState('dashboard');
@@ -77,7 +90,17 @@ export default function App() {
         }
       : INITIAL_PATIENT
   );
-  const [doctor] = useState(INITIAL_DOCTOR);
+  const [doctor, setDoctor] = useState(() =>
+    savedUser?.role === 'doctor'
+      ? {
+          ...INITIAL_DOCTOR,
+          name: savedUser.name || INITIAL_DOCTOR.name,
+          email: savedUser.email || INITIAL_DOCTOR.email,
+          specialty: savedUser.specialty || INITIAL_DOCTOR.specialty,
+          licenseId: savedUser.licenseId || '',
+        }
+      : INITIAL_DOCTOR
+  );
   const [reports, setReports] = useState(INITIAL_PATIENT_REPORTS);
   const [appointments] = useState(INITIAL_APPOINTMENTS);
   const [messages, setMessages] = useState(INITIAL_MESSAGES);
@@ -95,12 +118,26 @@ export default function App() {
     }, 3200);
   };
 
-  const handleLogin = ({ role: nextRole, name, email, age, picture = '', provider = 'password' }) => {
+  const handleLogin = ({
+    role: nextRole,
+    name,
+    email,
+    age,
+    specialty = '',
+    licenseId = '',
+    picture = '',
+    provider = 'password',
+  }) => {
     setRole(nextRole);
+    setAuthPortal(nextRole);
     setAuthPicture(picture);
-    const resolvedName = nextRole === 'doctor' ? doctor.name : name || patient.name;
-    const resolvedEmail = nextRole === 'doctor' ? doctor.email : email || patient.email;
+    const resolvedName =
+      nextRole === 'doctor' ? name || doctor.name : name || patient.name;
+    const resolvedEmail =
+      nextRole === 'doctor' ? email || doctor.email : email || patient.email;
     const resolvedAge = age || patient.age;
+    const resolvedSpecialty =
+      nextRole === 'doctor' ? specialty || doctor.specialty : '';
 
     if (nextRole === 'patient') {
       setPatient((prev) => ({
@@ -111,6 +148,13 @@ export default function App() {
       }));
       setPatientView('dashboard');
     } else {
+      setDoctor({
+        ...INITIAL_DOCTOR,
+        name: resolvedName,
+        email: resolvedEmail,
+        specialty: resolvedSpecialty,
+        licenseId,
+      });
       setDoctorView('doctor-panel');
     }
 
@@ -119,6 +163,8 @@ export default function App() {
       name: resolvedName,
       email: resolvedEmail,
       age: resolvedAge,
+      specialty: resolvedSpecialty,
+      licenseId,
       picture,
       provider,
     });
@@ -134,21 +180,29 @@ export default function App() {
   const handleLogout = () => {
     clearSession();
     setAuthPicture('');
+    setAuthPortal(role);
     setIsAuthenticated(false);
     setUserMenuOpen(false);
     setMobileNavOpen(false);
   };
 
-  const handleSwitchPortal = () => {
-    const nextRole = role === 'patient' ? 'doctor' : 'patient';
-    setRole(nextRole);
+  const handleOpenPortalLogin = (targetPortal) => {
+    clearSession();
+    setAuthPicture('');
+    setAuthPortal(targetPortal);
+    setIsAuthenticated(false);
     setUserMenuOpen(false);
     setMobileNavOpen(false);
-    showToast(
-      nextRole === 'doctor'
-        ? 'Switched to Doctor Portal (Dr. Mehta)'
-        : `Switched to Patient Portal (${patient.name})`
-    );
+
+    if (typeof window !== 'undefined') {
+      const url = new URL(window.location.href);
+      if (targetPortal === 'doctor') {
+        url.searchParams.set('portal', 'doctor');
+      } else {
+        url.searchParams.delete('portal');
+      }
+      window.history.replaceState({}, '', url.toString());
+    }
   };
 
   const handleSaveCycle = (cycleData) => {
@@ -226,7 +280,7 @@ export default function App() {
   };
 
   if (!isAuthenticated) {
-    return <AuthScreen onLogin={handleLogin} />;
+    return <AuthScreen onLogin={handleLogin} initialPortal={authPortal} />;
   }
 
   const navItems = role === 'patient' ? PATIENT_NAV : DOCTOR_NAV;
@@ -268,11 +322,15 @@ export default function App() {
             <button
               type="button"
               className="role-switch-pill"
-              onClick={handleSwitchPortal}
-              title="Switch between Patient and Doctor views"
+              onClick={() => handleOpenPortalLogin(role === 'patient' ? 'doctor' : 'patient')}
+              title={
+                role === 'patient'
+                  ? 'Sign out and open Doctor Login'
+                  : 'Sign out and open Patient Login'
+              }
             >
               <ArrowLeftRight size={14} />
-              {role === 'patient' ? 'Switch to Doctor View' : 'Switch to Patient View'}
+              {role === 'patient' ? 'Doctor Login' : 'Patient Login'}
             </button>
 
             <button
@@ -280,10 +338,10 @@ export default function App() {
               className="user-pill"
               onClick={() => setUserMenuOpen((prev) => !prev)}
             >
-              {authPicture && role === 'patient' ? (
+              {authPicture ? (
                 <img
                   src={authPicture}
-                  alt={patient.name}
+                  alt={role === 'patient' ? patient.name : doctor.name}
                   referrerPolicy="no-referrer"
                   className="user-pill-avatar"
                 />
@@ -300,9 +358,13 @@ export default function App() {
 
             {userMenuOpen && (
               <div className="user-dropdown">
-                <button type="button" className="user-dropdown-item" onClick={handleSwitchPortal}>
+                <button
+                  type="button"
+                  className="user-dropdown-item"
+                  onClick={() => handleOpenPortalLogin(role === 'patient' ? 'doctor' : 'patient')}
+                >
                   <ArrowLeftRight size={15} />
-                  {role === 'patient' ? 'Open Doctor Portal' : 'Open Patient Portal'}
+                  {role === 'patient' ? 'Sign in as Doctor' : 'Sign in as Patient'}
                 </button>
                 {role === 'patient' && (
                   <button
@@ -433,6 +495,7 @@ export default function App() {
             ) : (
               <DoctorPortalView
                 activeTab={doctorView}
+                doctor={doctor}
                 reports={reports}
                 appointments={appointments}
                 messages={messages}
