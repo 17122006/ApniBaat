@@ -22,6 +22,13 @@ model = YOLO(MODEL_PATH)
 def home():
     return "Cyst Detection API is running!"
 
+@app.route("/health", methods=["GET"])
+def health():
+    return jsonify({
+        "status": "online",
+        "message": "Cyst Detection API is ready"
+    }), 200
+
 @app.route("/predict", methods=["POST"])
 def predict():
 

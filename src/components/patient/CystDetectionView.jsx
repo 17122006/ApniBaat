@@ -88,21 +88,29 @@ export default function CystDetectionView({
   const [viewMode, setViewMode] = useState('annotated'); // 'annotated' | 'original' | 'split'
   const [scanHistory, setScanHistory] = useState([]);
 
-  const checkApiHealth = useCallback(async (signal) => {
-    setApiStatus('checking');
-    try {
-      const res = await fetch(`${API_BASE}/`, { method: 'GET', signal });
-      if (res.ok) {
-        setApiStatus('online');
-      } else {
-        setApiStatus('offline');
-      }
-    } catch (err) {
-      if (err.name !== 'AbortError') {
-        setApiStatus('offline');
-      }
+ const checkApiHealth = useCallback(async (signal) => {
+  setApiStatus('checking');
+
+  try {
+    const res = await fetch(`${API_BASE}/health`, {
+      method: 'GET',
+      signal
+    });
+
+    if (!res.ok) {
+      throw new Error('AI server is unavailable');
     }
-  }, []);
+
+    const data = await res.json();
+
+    setApiStatus(data.status === 'online' ? 'online' : 'offline');
+
+  } catch (err) {
+    if (err.name !== 'AbortError') {
+      setApiStatus('offline');
+    }
+  }
+}, []);
 
   useEffect(() => {
     const controller = new AbortController();
