@@ -18,9 +18,11 @@ MODEL_PATH = os.path.join(BASE_DIR, "models", "best.pt")
 
 model = YOLO(MODEL_PATH)
 
+
 @app.route("/")
 def home():
-    return "Cyst Detection API is running!"
+    return "Cyst Detection API is running!", 200
+
 
 @app.route("/health", methods=["GET"])
 def health():
@@ -28,6 +30,7 @@ def health():
         "status": "online",
         "message": "Cyst Detection API is ready"
     }), 200
+
 
 @app.route("/predict", methods=["POST"])
 def predict():
@@ -45,14 +48,21 @@ def predict():
     if extension not in ["jpg", "jpeg", "png", "webp"]:
         return jsonify({"error": "Invalid image format"}), 400
 
-    filename = os.path.join(tempfile.gettempdir(), f"{uuid.uuid4()}.{extension}")
+    filename = os.path.join(
+        tempfile.gettempdir(),
+        f"{uuid.uuid4()}.{extension}"
+    )
 
     try:
         file.save(filename)
 
-        results = model.predict(filename, conf=0.25, verbose=False)
-        result = results[0]
+        results = model.predict(
+            filename,
+            conf=0.25,
+            verbose=False
+        )
 
+        result = results[0]
         detections = []
 
         if result.boxes is not None:
@@ -61,7 +71,9 @@ def predict():
 
                 detections.append({
                     "class": model.names[class_id],
-                    "confidence": round(float(box.conf[0]) * 100, 2)
+                    "confidence": round(
+                        float(box.conf[0]) * 100, 2
+                    )
                 })
 
         annotated = result.plot()
@@ -86,5 +98,7 @@ def predict():
         if os.path.exists(filename):
             os.remove(filename)
 
+
 if __name__ == "__main__":
-    app.run(host="127.0.0.1", port=5000, debug=False)
+    port = int(os.environ.get("PORT", 5000))
+    app.run(host="0.0.0.0", port=port, debug=False)
