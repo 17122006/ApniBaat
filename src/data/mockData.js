@@ -24,44 +24,49 @@ export const SYMPTOM_OPTIONS = [
   'Others',
 ];
 
+
 export const WEEKLY_DIET_PLANS = {
   1: {
-    title: 'Week 1 — Hormone Balance & Hydration',
-    breakfast: 'Oats with fruits, chia seeds & warm herbal tea',
-    lunch: 'Brown rice, sautéed seasonal vegetables & dal',
-    dinner: 'Clear vegetable soup + fresh cucumber & sprout salad',
-    avoid: 'Processed food, excess sugar & carbonated drinks',
-    exercise: '30 min brisk walking daily + gentle hip stretches',
-    focusTip: 'Focus on iron & fiber to support your cycle phase.',
+    title: 'Week 1 — Healthy Eating & Hydration',
+    breakfast: 'Idli with sambar or vegetable poha',
+    lunch: 'Rice, dal, beans curry and curd',
+    dinner: 'Chapati with mixed vegetable curry',
+    avoid: 'Excess packaged snacks and sugary drinks',
+    exercise: '20–30 min comfortable walking and gentle stretching',
+    focusTip: 'Include vegetables, fruits and enough water in your daily routine.',
   },
+
   2: {
-    title: 'Week 2 — Anti-Inflammatory Nourishment',
-    breakfast: 'Moong dal chilla with mint chutney & berries',
-    lunch: 'Quinoa khichdi with roasted broccoli & turmeric',
-    dinner: 'Grilled paneer/tofu + warm tomato basil soup',
-    avoid: 'Deep-fried snacks, refined flour & high-caffeine drinks',
-    exercise: '25 min yoga flow (Baddha Konasana & Cat-Cow) + 15 min walk',
-    focusTip: 'Omega-3 & magnesium help ease cramp sensitivity.',
+    title: 'Week 2 — Balanced Nutrition',
+    breakfast: 'Dosa with sambar or vegetable upma',
+    lunch: 'Rice, spinach dal and cucumber salad',
+    dinner: 'Chapati with paneer or vegetable curry',
+    avoid: 'Excess deep-fried foods and sugary snacks',
+    exercise: 'Gentle yoga and comfortable walking',
+    focusTip: 'Include protein-rich foods like dal, eggs and beans.',
   },
+
   3: {
-    title: 'Week 3 — Steady Energy & Gut Support',
-    breakfast: 'Ragi porridge with almonds, walnuts & sliced banana',
-    lunch: 'Multigrain roti, palak sabzi & probiotic curd',
-    dinner: 'Moong soup + lightly steamed veggies & pumpkin seeds',
-    avoid: 'Packaged sweets, excess salt & late-night snacking',
-    exercise: '30 min low-impact cardio or cycling + breathing exercises',
-    focusTip: 'Keep blood sugar steady to reduce mood swings & bloating.',
+    title: 'Week 3 — Energy & Digestion',
+    breakfast: 'Oats with banana or boiled eggs with toast',
+    lunch: 'Rice, sambar, vegetable palya and curd',
+    dinner: 'Chapati with dal and vegetable curry',
+    avoid: 'Skipping meals and excessive packaged foods',
+    exercise: 'Walking, light cycling or gentle stretching',
+    focusTip: 'Eat regular balanced meals and include fibre-rich foods.',
   },
+
   4: {
-    title: 'Week 4 — Luteal Calm & Cramp Relief',
-    breakfast: 'Warm spiced smoothie bowl with flaxseeds & apple',
-    lunch: 'Millet bowl with chickpeas, greens & lemon dressing',
-    dinner: 'Lentil soup + steamed sweet potato & herb salad',
-    avoid: 'Dairy overload, excess sugar & artificial sweeteners',
-    exercise: '30 min walking daily + 10 min evening guided relaxation',
-    focusTip: 'Warm, soothing meals prepare your body smoothly for next cycle.',
+    title: 'Week 4 — Comfort & Wellness',
+    breakfast: 'Vegetable upma or idli with sambar',
+    lunch: 'Rice, dal, vegetable curry and curd',
+    dinner: 'Chapati with vegetable soup or dal',
+    avoid: 'Excess caffeine and sugary drinks',
+    exercise: 'Comfortable walking and gentle relaxation',
+    focusTip: 'Choose nourishing meals and maintain a regular sleep routine.',
   },
 };
+
 
 export const MONTHLY_PROGRESS_DATA = [
   { label: 'Jul', score: 12, note: 'Baseline tracking started' },

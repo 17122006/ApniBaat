@@ -77,3 +77,1044 @@
 .diet-row strong {
   color: var(--text-primary);
 }
+
+/* Daily meal planner */
+
+.diet-day-selector {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  margin: 18px 0;
+  padding-bottom: 5px;
+}
+
+.diet-day {
+  flex: 1;
+  min-width: 42px;
+  padding: 10px 6px;
+  border: 1px solid #eadcf5;
+  border-radius: 10px;
+  background: #faf7fe;
+  color: var(--text-secondary);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.diet-day.active {
+  background: linear-gradient(135deg, #7c49a6, #a564bf);
+  color: white;
+  border-color: transparent;
+}
+
+/* Meal progress */
+
+.diet-progress {
+  margin-bottom: 18px;
+}
+
+.diet-progress-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 9px;
+  font-size: 0.85rem;
+}
+
+.diet-progress-heading span {
+  color: #8c56aa;
+  font-weight: 600;
+}
+
+.diet-progress-track {
+  height: 9px;
+  background: #eee5f5;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.diet-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #854eaa, #b77bc9);
+  border-radius: 20px;
+  transition: width 0.3s ease;
+}
+
+/* Meal cards */
+
+.diet-meal-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.diet-meal-card {
+  padding: 13px;
+  background: #faf7fe;
+  border: 1px solid #f0e7f7;
+  border-radius: 14px;
+  transition: 0.2s ease;
+}
+
+.diet-meal-card.completed {
+  background: #f1fbf5;
+  border-color: #ccebd9;
+}
+
+.diet-meal-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.diet-meal-icon {
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #eee3f7;
+  color: #8652a8;
+  border-radius: 12px;
+}
+
+.diet-meal-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.diet-meal-info strong {
+  display: block;
+  color: var(--text-primary);
+  font-size: 0.92rem;
+  margin-bottom: 4px;
+}
+
+.diet-meal-info p {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.diet-check-btn {
+  border: none;
+  background: transparent;
+  color: #b8a8c4;
+  cursor: pointer;
+  padding: 5px;
+}
+
+.diet-check-btn.checked {
+  color: #269b65;
+}
+
+.diet-replace-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 9px 0 0 52px;
+  padding: 5px 9px;
+  border: none;
+  border-radius: 8px;
+  background: #eee4f6;
+  color: #78469b;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.diet-replace-btn:hover {
+  background: #e4d2f0;
+}
+
+/* Extra sections */
+
+.diet-extra-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  margin-top: 22px;
+}
+
+.diet-water-card,
+.diet-advice-card {
+  padding: 22px;
+}
+
+.diet-extra-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #8750a9;
+  margin-bottom: 20px;
+}
+
+.diet-extra-heading h3 {
+  margin: 0 0 4px;
+  color: var(--text-primary);
+  font-size: 1.05rem;
+}
+
+.diet-extra-heading p {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+}
+
+/* Water tracker */
+
+.diet-water-count {
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: #8050a5;
+  margin-bottom: 15px;
+}
+
+.diet-water-glasses {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.diet-water-glass {
+  width: 42px;
+  height: 42px;
+  border: 1px solid #e5d7f0;
+  border-radius: 12px;
+  background: #faf7fe;
+  color: #b8a2cb;
+  cursor: pointer;
+}
+
+.diet-water-glass.filled {
+  background: #e8d8f7;
+  color: #7843a4;
+  border-color: #c8a8df;
+}
+
+.diet-water-reset {
+  margin-top: 15px;
+  border: none;
+  background: transparent;
+  color: #8650a8;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.diet-water-reset:hover {
+  text-decoration: underline;
+}
+
+/* Wellness tips */
+
+.diet-advice-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px;
+  margin-bottom: 10px;
+  border-radius: 12px;
+  background: #faf7fe;
+}
+
+.diet-advice-row span {
+  font-size: 1.2rem;
+}
+
+.diet-advice-row p {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 0.87rem;
+  line-height: 1.5;
+}
+
+.diet-footer-tip {
+  margin-top: 15px;
+  color: #8650a8;
+  font-size: 0.85rem;
+  line-height: 1.6;
+}
+
+/* Responsive design */
+
+@media (max-width: 768px) {
+  .diet-extra-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .diet-day-selector {
+    gap: 5px;
+  }
+
+  .diet-day {
+    min-width: 38px;
+    font-size: 0.8rem;
+  }
+
+  .diet-water-card,
+  .diet-advice-card {
+    padding: 16px;
+  }
+}
+
+/* DIET PAGE */
+.diet-page {
+  width: 100%;
+  min-width: 0;
+}
+
+.diet-page button {
+  cursor: pointer;
+}
+
+.diet-top-section {
+  align-items: stretch;
+}
+
+.diet-bowl-emoji {
+  font-size: 100px;
+  text-align: center;
+  margin: auto;
+}
+
+.diet-small-note {
+  color: var(--text-secondary);
+  font-size: 13px;
+  margin: 5px 0 14px;
+}
+
+.diet-suggested-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.diet-suggested-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px;
+  border-radius: 14px;
+  background: #faf7fe;
+  border: 1px solid #eee5f7;
+  min-width: 0;
+}
+
+.diet-suggested-item img {
+  width: 65px;
+  height: 65px;
+  object-fit: cover;
+  border-radius: 11px;
+  flex-shrink: 0;
+}
+
+.diet-suggested-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.diet-suggested-info strong {
+  display: block;
+  color: var(--text-primary);
+}
+
+.diet-suggested-info p {
+  color: var(--text-secondary);
+  font-size: 13px;
+  margin: 4px 0 0;
+  overflow-wrap: anywhere;
+}
+
+.diet-add-suggested,
+.diet-icon-btn {
+  border: none;
+  background: #eee3f8;
+  color: #7945a2;
+  border-radius: 9px;
+  padding: 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.diet-next-week {
+  width: 100%;
+  margin-top: 18px;
+}
+
+/* MONTHLY CALENDAR */
+.diet-calendar-card,
+.diet-history-card {
+  margin-top: 24px;
+  min-width: 0;
+}
+
+.diet-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.diet-section-heading h3 {
+  margin: 0;
+  color: var(--text-primary);
+}
+
+.diet-section-heading p {
+  color: var(--text-secondary);
+  font-size: 13px;
+  margin: 5px 0 0;
+}
+
+.diet-add-food {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+
+.diet-calendar-month {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 420px;
+  margin: 22px auto 16px;
+}
+
+.diet-calendar-month h3 {
+  margin: 0;
+  font-size: 18px;
+  text-align: center;
+}
+
+.diet-calendar-month button {
+  width: 38px;
+  height: 38px;
+  border: none;
+  border-radius: 10px;
+  background: #f1e8fa;
+  color: #7945a2;
+  display: grid;
+  place-items: center;
+}
+
+.diet-calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+  max-width: 600px;
+  margin: auto;
+}
+
+.diet-calendar-weekday {
+  text-align: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  padding: 8px 0;
+}
+
+.diet-calendar-day,
+.diet-calendar-empty {
+  min-width: 0;
+  aspect-ratio: 1;
+}
+
+.diet-calendar-day {
+  border: 1px solid #eee5f7;
+  border-radius: 12px;
+  background: #fff;
+  color: var(--text-primary);
+  position: relative;
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+}
+
+.diet-calendar-day.today {
+  border: 2px solid #a66bc7;
+}
+
+.diet-calendar-day.selected {
+  background: #7945a2;
+  border-color: #7945a2;
+  color: #fff;
+}
+
+.diet-calendar-day i,
+.diet-calendar-legend i {
+  width: 6px;
+  height: 6px;
+  background: #a66bc7;
+  border-radius: 50%;
+  position: absolute;
+  bottom: 6px;
+}
+
+.diet-calendar-day.selected i {
+  background: #fff;
+}
+
+.diet-calendar-legend {
+  display: flex;
+  justify-content: center;
+  gap: 22px;
+  flex-wrap: wrap;
+  margin-top: 18px;
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.diet-calendar-legend span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.diet-calendar-legend i,
+.diet-calendar-legend b {
+  position: static;
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #a66bc7;
+}
+
+.diet-calendar-legend b {
+  background: #7945a2;
+}
+
+/* FOOD HISTORY */
+.diet-history-count {
+  background: #f1e8fa;
+  color: #7945a2;
+  padding: 7px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.diet-history-progress {
+  margin: 18px 0;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.diet-food-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.diet-food-card {
+  overflow: hidden;
+  border: 1px solid #eee5f7;
+  border-radius: 15px;
+  background: #fff;
+  min-width: 0;
+}
+
+.diet-food-image-button {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: #f5eef9;
+}
+
+.diet-food-image-button img {
+  width: 100%;
+  height: 155px;
+  display: block;
+  object-fit: cover;
+}
+
+.diet-food-card-content {
+  padding: 12px;
+}
+
+.diet-food-category {
+  display: inline-block;
+  color: #7945a2;
+  background: #f1e8fa;
+  border-radius: 20px;
+  padding: 5px 9px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.diet-food-name {
+  display: block;
+  border: none;
+  background: none;
+  padding: 9px 0;
+  text-align: left;
+  color: var(--text-primary);
+  font-weight: 700;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.diet-food-actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.diet-eaten-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid #e7dced;
+  background: #fff;
+  color: var(--text-secondary);
+  border-radius: 8px;
+  padding: 7px 9px;
+  font-size: 11px;
+}
+
+.diet-eaten-btn.done {
+  background: #edf8f0;
+  color: #277748;
+  border-color: #ccebd5;
+}
+
+.diet-icon-btn.delete {
+  color: #c34d65;
+  background: #fff0f2;
+}
+
+.diet-empty-history {
+  text-align: center;
+  padding: 35px 12px;
+}
+
+.diet-empty-history > span {
+  font-size: 42px;
+}
+
+.diet-empty-history strong {
+  display: block;
+  margin-top: 10px;
+}
+
+.diet-empty-history p {
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.diet-empty-history .btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 10px;
+}
+
+/* POPUPS */
+.diet-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(25, 15, 35, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  overflow-y: auto;
+}
+
+.diet-modal,
+.diet-food-detail-modal {
+  width: 100%;
+  max-width: 470px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background: #fff;
+  border-radius: 20px;
+  padding: 22px;
+  box-shadow: 0 15px 50px rgba(0, 0, 0, 0.2);
+}
+
+.diet-modal-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+
+.diet-modal-heading h3 {
+  margin: 0;
+}
+
+.diet-modal-heading button,
+.diet-detail-close {
+  border: none;
+  background: #f2eafa;
+  color: #7945a2;
+  border-radius: 9px;
+  padding: 8px;
+  display: grid;
+  place-items: center;
+}
+
+.diet-modal label {
+  display: block;
+  margin: 13px 0 6px;
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.diet-modal input,
+.diet-modal select,
+.diet-modal textarea {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid #e4d8ed;
+  border-radius: 10px;
+  padding: 10px 12px;
+  background: #fff;
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 14px;
+  box-sizing: border-box;
+}
+
+.diet-modal textarea {
+  resize: vertical;
+}
+
+.diet-save-button {
+  width: 100%;
+  margin-top: 20px;
+}
+
+.diet-food-detail-modal {
+  position: relative;
+  padding: 0;
+  max-width: 430px;
+}
+
+.diet-food-detail-modal > img {
+  display: block;
+  width: 100%;
+  height: 250px;
+  object-fit: cover;
+}
+
+.diet-detail-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  background: #fff;
+}
+
+.diet-detail-content {
+  padding: 20px;
+}
+
+.diet-detail-content h3 {
+  margin: 10px 0 6px;
+}
+
+.diet-detail-content p {
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.diet-detail-content .btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+/* TABLET */
+@media (max-width: 900px) {
+  .diet-food-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* MOBILE */
+@media (max-width: 600px) {
+  .diet-page {
+    padding: 0;
+  }
+
+  .diet-top-section {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .diet-visual-card,
+  .diet-plan-card,
+  .diet-calendar-card,
+  .diet-history-card,
+  .diet-water-card,
+  .diet-advice-card {
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .diet-bowl-emoji {
+    font-size: 75px;
+  }
+
+  .diet-week-tabs {
+    display: flex;
+    gap: 5px;
+  }
+
+  .diet-week-tabs .pill-tab {
+    min-width: 0;
+    padding: 9px 5px;
+    font-size: 12px;
+  }
+
+  .diet-section-heading {
+    align-items: flex-start;
+  }
+
+  .diet-add-food {
+    padding: 10px 12px;
+    font-size: 13px;
+  }
+
+  .diet-calendar-grid {
+    gap: 4px;
+  }
+
+  .diet-calendar-day {
+    border-radius: 9px;
+    font-size: 13px;
+  }
+
+  .diet-calendar-weekday {
+    font-size: 11px;
+  }
+
+  .diet-calendar-day i {
+    width: 5px;
+    height: 5px;
+    bottom: 4px;
+  }
+
+  .diet-food-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .diet-food-card {
+    display: flex;
+    align-items: stretch;
+  }
+
+  .diet-food-image-button {
+    width: 115px;
+    min-width: 115px;
+  }
+
+  .diet-food-image-button img {
+    height: 100%;
+    min-height: 130px;
+  }
+
+  .diet-food-card-content {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .diet-modal-backdrop {
+    align-items: flex-start;
+    padding: 12px;
+  }
+
+  .diet-modal {
+    margin: auto 0;
+    padding: 18px;
+    max-height: 94vh;
+  }
+
+  .diet-food-detail-modal {
+    margin: auto 0;
+  }
+
+  .diet-food-detail-modal > img {
+    height: 210px;
+  }
+
+  .diet-extra-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 360px) {
+  .diet-calendar-grid {
+    gap: 2px;
+  }
+
+  .diet-calendar-day {
+    font-size: 11px;
+  }
+
+  .diet-food-image-button {
+    width: 95px;
+    min-width: 95px;
+  }
+}
+
+/* Smaller monthly calendar */
+.diet-calendar-card {
+  max-width: 650px;
+  margin: 20px auto;
+  padding: 18px;
+}
+
+.diet-calendar-month {
+  max-width: 300px;
+  margin: 15px auto;
+}
+
+.diet-calendar-month h3 {
+  font-size: 16px;
+}
+
+.diet-calendar-month button {
+  width: 32px;
+  height: 32px;
+}
+
+.diet-calendar-grid {
+  max-width: 380px;
+  gap: 5px;
+}
+
+.diet-calendar-day,
+.diet-calendar-empty {
+  max-width: 42px;
+  justify-self: center;
+  width: 100%;
+}
+
+.diet-calendar-day {
+  border-radius: 8px;
+  font-size: 12px;
+}
+
+.diet-calendar-weekday {
+  font-size: 11px;
+  padding: 5px 0;
+}
+
+.diet-calendar-day i {
+  width: 5px;
+  height: 5px;
+  bottom: 4px;
+}
+
+/* Mobile calendar */
+@media (max-width: 600px) {
+  .diet-calendar-card {
+    max-width: 100%;
+    padding: 13px;
+  }
+
+  .diet-calendar-grid {
+    max-width: 100%;
+    gap: 4px;
+  }
+
+  .diet-calendar-day,
+  .diet-calendar-empty {
+    max-width: none;
+  }
+}
+.diet-hero-photo {
+  width: 100%;
+  max-width: 340px;
+  height: 230px;
+  object-fit: cover;
+  border-radius: 20px;
+  display: block;
+  margin: 15px auto;
+}
+
+@media (max-width: 600px) {
+  .diet-hero-photo {
+    max-width: 100%;
+    height: 190px;
+  }
+}
+
+/* Smooth water tracker */
+.diet-water-glasses {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin: 18px 0;
+}
+
+.diet-water-glass {
+  min-height: 55px;
+  border: 1px solid #e8d9f2;
+  border-radius: 14px;
+  background: #faf7fe;
+  color: #a47ac0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.25s ease,
+              color 0.25s ease,
+              transform 0.25s ease,
+              box-shadow 0.25s ease;
+}
+
+.diet-water-glass:hover {
+  transform: translateY(-3px);
+}
+
+.diet-water-glass.filled {
+  background: #7945a2;
+  color: white;
+  border-color: #7945a2;
+  box-shadow: 0 4px 12px rgba(121, 69, 162, 0.2);
+}
+
+.diet-water-progress {
+  height: 9px;
+  border-radius: 20px;
+  background: #eee5f5;
+  overflow: hidden;
+  margin-top: 12px;
+}
+
+.diet-water-progress-fill {
+  height: 100%;
+  border-radius: 20px;
+  background: linear-gradient(90deg, #a66bc7, #7945a2);
+  transition: width 0.4s ease;
+}
+
+.diet-water-date,
+.diet-water-note {
+  color: var(--text-secondary);
+  font-size: 12px;
+  margin-top: 10px;
+}
+
+@media (max-width: 600px) {
+  .diet-water-glass {
+    min-height: 48px;
+  }
+
+  .diet-water-glasses {
+    gap: 9px;
+  }
+}
