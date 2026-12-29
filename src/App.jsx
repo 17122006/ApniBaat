@@ -42,7 +42,7 @@ import { loadSession, saveSession, clearSession } from './utils/authSecurity';
 
 const PATIENT_NAV = [
   { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
-  { id: 'track-cycle', label: 'Track Cycle', icon: CalendarHeart },
+  { id: 'track-cycle', label: 'Menstrual Tracker', icon: CalendarHeart },
   { id: 'health-analysis', label: 'Health Analysis', icon: Search },
   { id: 'cyst-detection', label: 'Cyst Detection', icon: ScanSearch },
   { id: 'diet-plans', label: 'Diet Plans', icon: Utensils },
@@ -210,7 +210,7 @@ export default function App() {
       ...prev,
       ...cycleData,
     }));
-    showToast('Cycle details saved! Health Analysis updated.');
+    showToast('Period details saved! Health Analysis updated.');
   };
 
   const handleUpdateNextWeek = () => {
@@ -219,7 +219,7 @@ export default function App() {
     showToast(`Updated routine to Week ${nextWk}!`);
   };
 
-  const handleSendReportToDoctor = ({ fileName, notes }) => {
+  const handleSendReportToDoctor = ({ fileName, notes, doctorName = 'Dr. Mehta' }) => {
     const newReport = {
       id: `rep-${Date.now()}`,
       patientName: patient.name,
@@ -237,7 +237,7 @@ export default function App() {
       status: 'Pending Review',
     };
     setReports((prev) => [newReport, ...prev]);
-    showToast('Health report sent to Dr. Mehta!');
+    showToast(`Health report sent to ${doctorName}!`);
   };
 
   const handleSendMessage = ({ sender, recipient, text }) => {

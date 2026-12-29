@@ -1,20 +1,30 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  ArrowRight,
   Calendar,
+  CalendarCheck2,
   CalendarHeart,
+  CheckCircle2,
   Clock,
   Droplets,
-  Sparkles,
-  ArrowRight,
+  FileDown,
   Info,
+  NotebookPen,
+  Plus,
+  Sparkles,
+  X,
 } from 'lucide-react';
-import CycleWheel from './trackCycle/CycleWheel';
 import MenstrualCalendar from './trackCycle/MenstrualCalendar';
 import DailyFeelingsTracker from './trackCycle/DailyFeelingsTracker';
+import MenstrualInsightsPanel from './trackCycle/MenstrualInsightsPanel';
 import CycleHistoryPanel from './trackCycle/CycleHistoryPanel';
+import PeriodSummaryModal from './trackCycle/PeriodSummaryModal';
 import {
+  addDaysISO,
   analyzeCycleData,
   diffDaysISO,
+  findOverlappingPeriod,
+  formatCompactDate,
   formatShortDate,
   getTodayISO,
   loadTrackerState,
@@ -28,15 +38,33 @@ export default function TrackCycleView({ patient, onSaveCycle, onNavigate }) {
 
   const [trackerState, setTrackerState] = useState(() => loadTrackerState(userKey));
   const [selectedDate, setSelectedDate] = useState(todayISO);
+  const [editingPeriod, setEditingPeriod] = useState(null);
+  const [exportOpen, setExportOpen] = useState(false);
   const [actionBanner, setActionBanner] = useState('');
 
   const calendarSectionRef = useRef(null);
   const dailySectionRef = useRef(null);
+  const bannerTimerRef = useRef(null);
 
-  // Reload if the active user changes
   useEffect(() => {
     setTrackerState(loadTrackerState(userKey));
+    setSelectedDate(getTodayISO());
+    setEditingPeriod(null);
   }, [userKey]);
+
+  useEffect(() => {
+    return () => {
+      if (bannerTimerRef.current) clearTimeout(bannerTimerRef.current);
+    };
+  }, []);
+
+  const showBanner = (message) => {
+    setActionBanner(message);
+    if (bannerTimerRef.current) clearTimeout(bannerTimerRef.current);
+    bannerTimerRef.current = setTimeout(() => {
+      setActionBanner('');
+    }, 4500);
+  };
 
   const persistState = (nextState) => {
     setTrackerState(nextState);
@@ -48,37 +76,55 @@ export default function TrackCycleView({ patient, onSaveCycle, onNavigate }) {
     [trackerState.periods, trackerState.dailyLogs, todayISO]
   );
 
-  // Sync latest computed cycle info back into parent app state for Health Analysis & Report compatibility
+  // Sync latest period & today's symptoms with main app state (for Health Analysis & Report)
   const syncWithApp = (nextPeriods, nextDailyLogs) => {
     const nextAnalysis = analyzeCycleData(nextPeriods, nextDailyLogs, todayISO);
     const todayLog = nextDailyLogs[todayISO] || {};
-    if (nextAnalysis.hasData && typeof onSaveCycle === 'function') {
+
+    if (typeof onSaveCycle !== 'function') return;
+
+    if (nextAnalysis.hasData) {
       onSaveCycle({
         lastPeriodDate: nextAnalysis.latestPeriod.startDate,
         cycleLength: nextAnalysis.effectiveCycleLength,
-        symptoms: todayLog.symptoms || patient.symptoms || [],
+        symptoms: Array.isArray(todayLog.symptoms)
+          ? todayLog.symptoms
+          : patient?.symptoms || [],
         otherSymptomText: '',
       });
-    } else if (typeof onSaveCycle === 'function') {
+    } else {
       onSaveCycle({
-        lastPeriodDate: patient.lastPeriodDate,
-        cycleLength: patient.cycleLength,
-        symptoms: todayLog.symptoms || [],
+        lastPeriodDate: '',
+        cycleLength: patient?.cycleLength || 28,
+        symptoms: Array.isArray(todayLog.symptoms) ? todayLog.symptoms : [],
         otherSymptomText: '',
       });
     }
   };
 
-  const handleSavePeriod = ({ startDate, endDate }) => {
-    const newPeriod = {
-      id: `per-${Date.now()}`,
-      startDate,
-      endDate,
-    };
+  const handleSavePeriod = ({ id, startDate, endDate }) => {
+    let nextPeriods;
 
-    // Replace overlapping entry if the user re-logs the exact same startDate
-    const filtered = trackerState.periods.filter((p) => p.startDate !== startDate);
-    const nextPeriods = [...filtered, newPeriod];
+    if (id) {
+      nextPeriods = trackerState.periods.map((period) =>
+        period.id === id ? { ...period, startDate, endDate } : period
+      );
+      setEditingPeriod(null);
+      showBanner(
+        `Period updated (${formatCompactDate(startDate)} – ${formatCompactDate(endDate)}).`
+      );
+    } else {
+      const newPeriod = {
+        id: `per-${Date.now()}`,
+        startDate,
+        endDate,
+      };
+      nextPeriods = [...trackerState.periods, newPeriod];
+      showBanner(
+        `Period saved (${formatCompactDate(startDate)} – ${formatCompactDate(endDate)}). Calendar and estimate updated.`
+      );
+    }
+
     const nextState = {
       ...trackerState,
       periods: nextPeriods,
@@ -86,264 +132,366 @@ export default function TrackCycleView({ patient, onSaveCycle, onNavigate }) {
 
     persistState(nextState);
     syncWithApp(nextPeriods, nextState.dailyLogs);
-    setActionBanner(`Period saved (${formatShortDate(startDate)} – ${formatShortDate(endDate)}). Calendar & predictions updated.`);
+  };
+
+  // One-click quick log: Period started today (uses avg duration or 5-day default)
+  const handleQuickStartToday = () => {
+    const defaultDays = analysis.avgPeriodDuration || 5;
+    const candidate = {
+      startDate: todayISO,
+      endDate: addDaysISO(todayISO, Math.max(0, defaultDays - 1)),
+    };
+    const overlap = findOverlappingPeriod(trackerState.periods, candidate);
+    if (overlap) {
+      setEditingPeriod(overlap);
+      calendarSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      showBanner('Today overlaps an existing period — adjust its dates below.');
+      return;
+    }
+    handleSavePeriod({ id: null, ...candidate });
+    setSelectedDate(todayISO);
+  };
+
+  // One-click quick log: End active period today
+  const handleQuickEndToday = () => {
+    if (!analysis.activePeriod) return;
+    handleSavePeriod({
+      id: analysis.activePeriod.id,
+      startDate: analysis.activePeriod.startDate,
+      endDate: todayISO,
+    });
+  };
+
+  const handleEditPeriod = (periodRow) => {
+    setEditingPeriod({
+      id: periodRow.id,
+      startDate: periodRow.startDate,
+      endDate: periodRow.endDate,
+    });
+    calendarSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
   const handleDeletePeriod = (periodId) => {
-    const nextPeriods = trackerState.periods.filter((p) => p.id !== periodId);
+    const nextPeriods = trackerState.periods.filter((period) => period.id !== periodId);
     const nextState = {
       ...trackerState,
       periods: nextPeriods,
     };
-    persistState(nextState);
-    if (nextPeriods.length > 0) {
-      syncWithApp(nextPeriods, nextState.dailyLogs);
+
+    if (editingPeriod?.id === periodId) {
+      setEditingPeriod(null);
     }
-    setActionBanner('Cycle record removed and history recalculated.');
+
+    persistState(nextState);
+    syncWithApp(nextPeriods, nextState.dailyLogs);
+    showBanner('Period record deleted and history updated.');
   };
 
-  const handleSaveDailyLog = (dateISO, { symptoms, moods }) => {
+  const handleSaveDailyLog = (dateISO, logData) => {
     const nextDailyLogs = {
       ...trackerState.dailyLogs,
       [dateISO]: {
-        symptoms,
-        moods,
+        ...trackerState.dailyLogs[dateISO],
+        ...logData,
         updatedAt: new Date().toISOString(),
       },
     };
+
     const nextState = {
       ...trackerState,
       dailyLogs: nextDailyLogs,
     };
 
     persistState(nextState);
+
     if (dateISO === todayISO) {
       syncWithApp(nextState.periods, nextDailyLogs);
     }
-    setActionBanner(`Saved ${symptoms.length} symptom(s) and ${moods.length} mood(s) for ${formatShortDate(dateISO)}.`);
+
+    showBanner(`Daily check-in saved for ${formatCompactDate(dateISO)}.`);
+  };
+
+  const handleClearDailyLog = (dateISO) => {
+    if (!trackerState.dailyLogs[dateISO]) return;
+
+    const nextDailyLogs = { ...trackerState.dailyLogs };
+    delete nextDailyLogs[dateISO];
+
+    const nextState = {
+      ...trackerState,
+      dailyLogs: nextDailyLogs,
+    };
+
+    persistState(nextState);
+
+    if (dateISO === todayISO) {
+      syncWithApp(nextState.periods, nextDailyLogs);
+    }
+
+    showBanner(`Cleared check-in for ${formatCompactDate(dateISO)}.`);
+  };
+
+  const handleTogglePrepItem = (itemId) => {
+    const current = trackerState.prepChecklist || {};
+    const nextState = {
+      ...trackerState,
+      prepChecklist: {
+        ...current,
+        [itemId]: !current[itemId],
+      },
+    };
+    persistState(nextState);
   };
 
   const scrollToSection = (ref) => {
     ref.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
-  // Next period countdown text
-  let nextPeriodCountdownText = 'Log your first period to calculate';
-  let nextPeriodExactDate = 'Not calculated yet';
-  let nextPeriodWindowText = '';
+  // Next period estimate formatting
+  let countdownText = '';
+  let nextDateText = '—';
+  let nextWindowText = '';
 
   if (analysis.hasData && analysis.estimatedNextPeriod) {
     const daysLeft = diffDaysISO(todayISO, analysis.estimatedNextPeriod.startDate);
-    nextPeriodExactDate = formatShortDate(analysis.estimatedNextPeriod.startDate);
-    nextPeriodWindowText = `Est. ${formatShortDate(analysis.estimatedNextPeriod.startDate)} – ${formatShortDate(
-      analysis.estimatedNextPeriod.endDate
-    )}`;
-    if (daysLeft > 1) {
-      nextPeriodCountdownText = `In ${daysLeft} days`;
-    } else if (daysLeft === 1) {
-      nextPeriodCountdownText = 'Tomorrow (in 1 day)';
-    } else if (daysLeft === 0) {
-      nextPeriodCountdownText = 'Expected today';
-    } else {
-      nextPeriodCountdownText = `${Math.abs(daysLeft)} day(s) past estimate`;
-    }
+    nextDateText = formatShortDate(analysis.estimatedNextPeriod.startDate);
+    nextWindowText = `${formatCompactDate(analysis.estimatedNextPeriod.startDate)} – ${formatCompactDate(analysis.estimatedNextPeriod.endDate)}`;
+
+    if (daysLeft > 1) countdownText = `In ${daysLeft} days`;
+    else if (daysLeft === 1) countdownText = 'Tomorrow';
+    else if (daysLeft === 0) countdownText = 'Expected today';
+    else countdownText = `${Math.abs(daysLeft)} day${Math.abs(daysLeft) === 1 ? '' : 's'} past estimate`;
   }
 
-  const todayEntry = trackerState.dailyLogs[selectedDate] || { symptoms: [], moods: [] };
+  const isSelectedPeriodDay = analysis.sortedPeriods.some(
+    (period) => selectedDate >= period.startDate && selectedDate <= period.endDate
+  );
 
   return (
-    <div className="track-cycle-page">
+    <div className="mp-page">
       {/* Page Header */}
       <div className="page-header">
         <div className="page-title-wrap">
-          <div className="page-icon-circle">
+          <div className="page-icon-circle mp-header-icon">
             <CalendarHeart size={20} />
           </div>
+
           <div>
-            <h2 className="page-title">Menstrual Cycle Tracker</h2>
+            <h2 className="page-title">Menstrual Tracker</h2>
             <p className="page-subtitle">
-              Track your cycle phases, daily symptoms, moods, and next period estimates
+              Track period dates, flow, pain comfort, symptoms, hydration, and doctor-ready notes
             </p>
           </div>
         </div>
 
-        <button
-          type="button"
-          className="btn-secondary"
-          onClick={() => onNavigate('health-analysis')}
-        >
-          View Analysis <ArrowRight size={15} />
-        </button>
+        <div className="mp-header-actions">
+          <button
+            type="button"
+            className="btn-secondary"
+            onClick={() => setExportOpen(true)}
+          >
+            <FileDown size={15} /> Export Summary
+          </button>
+
+          <button
+            type="button"
+            className="btn-secondary"
+            onClick={() => onNavigate?.('health-analysis')}
+          >
+            View Analysis <ArrowRight size={15} />
+          </button>
+        </div>
       </div>
 
+      {/* Feedback Banner */}
       {actionBanner && (
-        <div className="track-feedback-banner" role="status">
-          <Sparkles size={16} />
-          <span>{actionBanner}</span>
+        <div className="mp-toast-banner" role="status">
+          <div className="mp-toast-banner-text">
+            <Sparkles size={15} />
+            <span>{actionBanner}</span>
+          </div>
+          <button
+            type="button"
+            className="mp-toast-close"
+            aria-label="Dismiss message"
+            onClick={() => setActionBanner('')}
+          >
+            <X size={15} />
+          </button>
         </div>
       )}
 
-      {/* 1. Main Cycle Tracking Dashboard */}
-      <section className="card cycle-hero-dashboard" aria-label="Cycle Tracking Dashboard">
-        <div className="cycle-hero-left">
-          <CycleWheel
-            analysis={analysis}
-            onQuickLogClick={() => scrollToSection(calendarSectionRef)}
-          />
-
-          {/* Tilted / Pastel Quick Action Cards inspired by reference */}
-          <div className="cycle-quick-cards">
-            <button
-              type="button"
-              className="cycle-mini-card peach"
-              onClick={() => scrollToSection(dailySectionRef)}
-            >
-              <span className="mini-card-kicker">Mood</span>
-              <strong>
-                {todayEntry.moods.length > 0 ? todayEntry.moods.slice(0, 2).join(', ') : 'How are you feeling?'}
-              </strong>
-            </button>
-
-            <button
-              type="button"
-              className="cycle-mini-card pink"
-              onClick={() => scrollToSection(dailySectionRef)}
-            >
-              <span className="mini-card-kicker">Symptoms</span>
-              <strong>
-                {todayEntry.symptoms.length > 0
-                  ? `${todayEntry.symptoms.length} logged`
-                  : 'Any symptoms today?'}
-              </strong>
-            </button>
-
-            <button
-              type="button"
-              className="cycle-mini-card lavender"
-              onClick={() => scrollToSection(calendarSectionRef)}
-            >
-              <span className="mini-card-kicker">Calendar</span>
-              <strong>Log period dates</strong>
-            </button>
-          </div>
-        </div>
-
-        <div className="cycle-hero-right">
+      {/* Premium Rose & Lavender Hero Summary */}
+      <section className="card mp-hero" aria-label="Menstrual Summary">
+        <div className="mp-hero-spotlight">
           {!analysis.hasData ? (
-            <div className="cycle-empty-hero-box">
-              <span className="status-badge moderate">Getting Started</span>
-              <h3>Welcome to Your Cycle Tracker ♡</h3>
+            <div className="mp-hero-empty">
+              <span className="mp-hero-kicker">
+                <Sparkles size={12} /> Getting Started
+              </span>
+              <h3>A calmer way to track every period</h3>
               <p>
-                You haven&apos;t logged any period dates yet. Select your most recent period start and end
-                dates in the calendar below to unlock your current cycle day, phase wheel, and next period estimate.
+                Log your most recent period dates to track flow intensity, clotting, pain score,
+                hydration, and generate a clean summary for your doctor.
               </p>
-              <button
-                type="button"
-                className="btn-primary"
-                onClick={() => scrollToSection(calendarSectionRef)}
-              >
-                <Calendar size={16} /> Select Period Dates Below
-              </button>
+              <div className="mp-hero-actions">
+                <button type="button" className="btn-primary" onClick={handleQuickStartToday}>
+                  <Plus size={15} /> Period Started Today
+                </button>
+                <button
+                  type="button"
+                  className="btn-secondary"
+                  onClick={() => scrollToSection(calendarSectionRef)}
+                >
+                  <Calendar size={15} /> Pick Past Dates
+                </button>
+              </div>
+            </div>
+          ) : analysis.activePeriod ? (
+            <div className="mp-hero-active">
+              <div className="mp-spotlight-top">
+                <span className="mp-hero-kicker active">
+                  <Droplets size={13} /> Period Active
+                </span>
+                <span className="mp-countdown-pill active">
+                  Day {analysis.activePeriod.dayNumber} of {analysis.activePeriod.duration}
+                </span>
+              </div>
+              <div className="mp-spotlight-date">
+                {formatCompactDate(analysis.activePeriod.startDate)} –{' '}
+                {formatCompactDate(analysis.activePeriod.endDate)}
+              </div>
+              <p className="mp-spotlight-sub">
+                Next estimated period after this:{' '}
+                <strong>{nextDateText}</strong> ({nextWindowText}).
+              </p>
+              <div className="mp-hero-actions">
+                <button
+                  type="button"
+                  className="btn-primary"
+                  onClick={() => {
+                    setSelectedDate(todayISO);
+                    scrollToSection(dailySectionRef);
+                  }}
+                >
+                  Log Today&apos;s Check-in
+                </button>
+                <button
+                  type="button"
+                  className="btn-secondary"
+                  onClick={handleQuickEndToday}
+                >
+                  <CheckCircle2 size={15} /> Ended Today
+                </button>
+                <button
+                  type="button"
+                  className="btn-ghost"
+                  onClick={() => handleEditPeriod(analysis.activePeriod)}
+                >
+                  Adjust Dates
+                </button>
+              </div>
             </div>
           ) : (
-            <>
-              {/* Prominent Next Period Start Card */}
-              <div className="next-period-spotlight">
-                <div className="next-period-top">
-                  <span className="next-period-badge">Next Period Starts (Estimate)</span>
-                  <span className="next-period-countdown">{nextPeriodCountdownText}</span>
-                </div>
-                <div className="next-period-date-main">{nextPeriodExactDate}</div>
-                <p className="next-period-window">
-                  {nextPeriodWindowText} •{' '}
-                  {analysis.avgCycleLength
-                    ? `Based on your ${analysis.avgCycleLength}-day average cycle`
-                    : 'Estimated using a 28-day baseline until your 2nd cycle is logged'}
-                </p>
+            <div className="mp-hero-next">
+              <div className="mp-spotlight-top">
+                <span className="mp-hero-kicker">Estimated Next Period</span>
+                <span
+                  className={`mp-countdown-pill ${analysis.isPastEstimate ? 'past' : ''}`}
+                >
+                  {countdownText}
+                </span>
               </div>
-
-              {/* Phase Insight Strip */}
-              <div
-                className="phase-insight-box"
-                style={{
-                  backgroundColor: analysis.currentPhase.bg,
-                  borderColor: analysis.currentPhase.border,
-                }}
-              >
-                <div className="phase-insight-title" style={{ color: analysis.currentPhase.color }}>
-                  {analysis.currentPhase.title} • Day {analysis.currentCycleDay}
-                </div>
-                <p>{analysis.currentPhase.description}</p>
-              </div>
-            </>
-          )}
-
-          {/* 4 Summary Metric Tiles */}
-          <div className="cycle-metrics-grid">
-            <div className="cycle-metric-tile">
-              <div className="metric-icon-wrap pink">
-                <CalendarHeart size={18} />
-              </div>
-              <span className="metric-label">Current Cycle Day</span>
-              <strong className="metric-value">
-                {analysis.hasData ? `Day ${analysis.currentCycleDay}` : '—'}
-              </strong>
-            </div>
-
-            <div className="cycle-metric-tile">
-              <div className="metric-icon-wrap lavender">
-                <Sparkles size={18} />
-              </div>
-              <span className="metric-label">Current Phase</span>
-              <strong className="metric-value">
-                {analysis.hasData ? analysis.currentPhase.label : '—'}
-              </strong>
-            </div>
-
-            <div className="cycle-metric-tile">
-              <div className="metric-icon-wrap peach">
-                <Clock size={18} />
-              </div>
-              <span className="metric-label">Avg. Cycle Length</span>
-              <strong className="metric-value">
+              <div className="mp-spotlight-date">{nextDateText}</div>
+              <p className="mp-spotlight-sub">
+                Estimated window: <strong>{nextWindowText}</strong> •{' '}
                 {analysis.avgCycleLength
-                  ? `${analysis.avgCycleLength} days`
-                  : analysis.hasData
-                  ? 'Log 2+ cycles'
-                  : '—'}
-              </strong>
-            </div>
-
-            <div className="cycle-metric-tile">
-              <div className="metric-icon-wrap blue">
-                <Droplets size={18} />
+                  ? `Based on your ${analysis.avgCycleLength}-day average gap`
+                  : 'Using a 28-day baseline until you log a 2nd period'}
+              </p>
+              <div className="mp-hero-actions">
+                <button type="button" className="btn-primary" onClick={handleQuickStartToday}>
+                  <Droplets size={15} /> Period Started Today
+                </button>
+                <button
+                  type="button"
+                  className="btn-secondary"
+                  onClick={() => {
+                    setSelectedDate(todayISO);
+                    scrollToSection(dailySectionRef);
+                  }}
+                >
+                  Daily Check-in
+                </button>
               </div>
-              <span className="metric-label">Avg. Period Duration</span>
-              <strong className="metric-value">
-                {analysis.avgPeriodDuration ? `${analysis.avgPeriodDuration} days` : '—'}
-              </strong>
+              <div className="mp-estimate-note">
+                <Info size={13} />
+                <span>
+                  This date is an estimate based on past start dates, not a medical prediction.
+                </span>
+              </div>
             </div>
+          )}
+        </div>
+
+        {/* 4 Clean KPI Tiles */}
+        <div className="mp-kpi-grid">
+          <div className="mp-kpi-card">
+            <div className="mp-kpi-icon rose">
+              <CalendarHeart size={18} />
+            </div>
+            <span className="mp-kpi-label">Last Period</span>
+            <strong className="mp-kpi-value">
+              {analysis.hasData
+                ? `${formatCompactDate(analysis.latestPeriod.startDate)} – ${formatCompactDate(analysis.latestPeriod.endDate)}`
+                : 'Not logged'}
+            </strong>
           </div>
 
-          <div className="prediction-disclaimer-note">
-            <Info size={15} />
-            <span>
-              Predictions and next period dates are <strong>estimates</strong> calculated from your logged start
-              dates, not confirmed medical dates.
-            </span>
+          <div className="mp-kpi-card">
+            <div className="mp-kpi-icon purple">
+              <Clock size={18} />
+            </div>
+            <span className="mp-kpi-label">Avg. Duration</span>
+            <strong className="mp-kpi-value">
+              {analysis.avgPeriodDuration ? `${analysis.avgPeriodDuration} days` : '—'}
+            </strong>
+          </div>
+
+          <div className="mp-kpi-card">
+            <div className="mp-kpi-icon blush">
+              <CalendarCheck2 size={18} />
+            </div>
+            <span className="mp-kpi-label">Next Estimate</span>
+            <strong className="mp-kpi-value">
+              {analysis.hasData ? formatCompactDate(analysis.estimatedNextPeriod.startDate) : '—'}
+            </strong>
+          </div>
+
+          <div className="mp-kpi-card">
+            <div className="mp-kpi-icon plum">
+              <NotebookPen size={18} />
+            </div>
+            <span className="mp-kpi-label">Check-ins Logged</span>
+            <strong className="mp-kpi-value">
+              {analysis.totalDailyLogs}{' '}
+              {analysis.totalDailyLogs === 1 ? 'day' : 'days'}
+            </strong>
           </div>
         </div>
       </section>
 
-      {/* 2. Interactive Menstrual Calendar & 3-4. Daily Symptom + Mood Tracking */}
-      <div className="track-middle-grid">
+      {/* Main Split: Interactive Calendar + Upgraded Tabbed Daily Check-in */}
+      <div className="mp-main-grid">
         <div ref={calendarSectionRef}>
           <MenstrualCalendar
             analysis={analysis}
             dailyLogs={trackerState.dailyLogs}
             selectedDate={selectedDate}
+            editingPeriod={editingPeriod}
             onSelectDate={setSelectedDate}
             onSavePeriod={handleSavePeriod}
+            onCancelEdit={() => setEditingPeriod(null)}
           />
         </div>
 
@@ -351,13 +499,35 @@ export default function TrackCycleView({ patient, onSaveCycle, onNavigate }) {
           <DailyFeelingsTracker
             selectedDate={selectedDate}
             dailyLog={trackerState.dailyLogs[selectedDate]}
+            isPeriodDay={isSelectedPeriodDay}
             onSaveDailyLog={handleSaveDailyLog}
+            onClearDailyLog={handleClearDailyLog}
           />
         </div>
       </div>
 
-      {/* 5. Cycle History & Regularity Graph */}
-      <CycleHistoryPanel analysis={analysis} onDeletePeriod={handleDeletePeriod} />
+      {/* Menstrual Insights, Flow Breakdown, Top Symptoms & Prep Checklist */}
+      <MenstrualInsightsPanel
+        analysis={analysis}
+        prepChecklist={trackerState.prepChecklist}
+        onTogglePrepItem={handleTogglePrepItem}
+      />
+
+      {/* Searchable, Filterable Period History Cards */}
+      <CycleHistoryPanel
+        analysis={analysis}
+        onEditPeriod={handleEditPeriod}
+        onDeletePeriod={handleDeletePeriod}
+      />
+
+      {/* Doctor-Ready Export Summary Modal */}
+      <PeriodSummaryModal
+        isOpen={exportOpen}
+        onClose={() => setExportOpen(false)}
+        patientName={patient?.name}
+        analysis={analysis}
+        dailyLogs={trackerState.dailyLogs}
+      />
     </div>
   );
 }

@@ -1,282 +1,342 @@
-import React, { useState } from 'react';
-import { Trash2, ChevronDown, ChevronUp, Activity, CalendarHeart } from 'lucide-react';
-import { formatShortDate } from '../../../utils/cycleTracker';
+import React, { useMemo, useState } from 'react';
+import {
+  CalendarHeart,
+  ChevronDown,
+  ChevronUp,
+  Droplets,
+  NotebookPen,
+  Pencil,
+  Search,
+  Trash2,
+} from 'lucide-react';
+import {
+  FLOW_META,
+  formatCompactDate,
+  formatShortDate,
+  getPainMeta,
+} from '../../../utils/cycleTracker';
 
-function CycleRegularityGraph({ historyRows, avgCycleLength }) {
-  const [hoveredIdx, setHoveredIdx] = useState(null);
+const FILTERS = [
+  { id: 'all', label: 'All' },
+  { id: 'heavy', label: 'Heavy Flow' },
+  { id: 'clots', label: 'Clotting' },
+  { id: 'symptoms', label: 'With Symptoms' },
+  { id: 'notes', label: 'With Notes' },
+];
 
-  // Use chronological cycles that have a computed cycleLength
-  const chartPoints = [...historyRows]
-    .reverse()
-    .filter((r) => typeof r.cycleLength === 'number' && r.cycleLength > 0);
-
-  if (chartPoints.length === 0) {
-    return (
-      <div className="history-graph-empty">
-        <Activity size={24} color="#9664BD" />
-        <p>
-          Log at least <strong>2 period start dates</strong> to unlock your Cycle Regularity trend graph.
-        </p>
-      </div>
-    );
-  }
-
-  const width = 520;
-  const height = 195;
-  const padLeft = 42;
-  const padRight = 28;
-  const padTop = 26;
-  const padBottom = 34;
-  const plotW = width - padLeft - padRight;
-  const plotH = height - padTop - padBottom;
-
-  const minY = 18;
-  const maxY = Math.max(40, ...chartPoints.map((p) => p.cycleLength + 4));
-
-  const coords = chartPoints.map((pt, i) => {
-    const x =
-      chartPoints.length === 1
-        ? padLeft + plotW / 2
-        : padLeft + (i / (chartPoints.length - 1)) * plotW;
-    const y = padTop + plotH - ((pt.cycleLength - minY) / (maxY - minY)) * plotH;
-    return { ...pt, x, y };
-  });
-
-  let linePath = `M ${coords[0].x} ${coords[0].y}`;
-  for (let i = 0; i < coords.length - 1; i++) {
-    const curr = coords[i];
-    const next = coords[i + 1];
-    const cx = (curr.x + next.x) / 2;
-    linePath += ` C ${cx} ${curr.y}, ${cx} ${next.y}, ${next.x} ${next.y}`;
-  }
-
-  const latest = coords[coords.length - 1];
-  const avgY =
-    avgCycleLength && avgCycleLength >= minY && avgCycleLength <= maxY
-      ? padTop + plotH - ((avgCycleLength - minY) / (maxY - minY)) * plotH
-      : null;
-
-  return (
-    <div className="history-graph-box">
-      <div className="history-graph-top">
-        <div>
-          <h4 className="history-graph-title">Cycle Regularity Trend</h4>
-          <p className="history-graph-sub">Cycle length (days) across logged months</p>
-        </div>
-        <span
-          className={`status-badge ${latest.regularity === 'Regular' ? 'good' : 'attention'}`}
-        >
-          Latest: {latest.regularity} ({latest.cycleLength}d)
-        </span>
-      </div>
-
-      <svg viewBox={`0 0 ${width} ${height}`} className="history-graph-svg">
-        <defs>
-          <linearGradient id="latestHighlightCol" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#9B67C7" stopOpacity="0.32" />
-            <stop offset="100%" stopColor="#9B67C7" stopOpacity="0.06" />
-          </linearGradient>
-        </defs>
-
-        {/* Highlight band on latest cycle inspired by reference */}
-        <rect
-          x={latest.x - 24}
-          y={padTop - 8}
-          width="48"
-          height={plotH + 14}
-          rx="12"
-          fill="url(#latestHighlightCol)"
-        />
-
-        {/* Y grid lines */}
-        {[21, 28, 35].map((tick) => {
-          if (tick > maxY) return null;
-          const y = padTop + plotH - ((tick - minY) / (maxY - minY)) * plotH;
-          return (
-            <g key={tick}>
-              <line x1={padLeft} y1={y} x2={width - padRight} y2={y} stroke="#EFE6FA" strokeWidth="1.2" />
-              <text x={padLeft - 8} y={y + 4} textAnchor="end" fontSize="10.5" fill="#8B7BA0" fontWeight="600">
-                {tick}d
-              </text>
-            </g>
-          );
-        })}
-
-        {/* Dotted average line */}
-        {avgY !== null && (
-          <line
-            x1={padLeft}
-            y1={avgY}
-            x2={width - padRight}
-            y2={avgY}
-            stroke="#C7A6E8"
-            strokeWidth="1.5"
-            strokeDasharray="4 4"
-          />
-        )}
-
-        {/* Smooth curve */}
-        {coords.length > 1 && (
-          <path d={linePath} fill="none" stroke="#3D2654" strokeWidth="2.6" strokeLinecap="round" />
-        )}
-
-        {/* Data points */}
-        {coords.map((pt, i) => (
-          <g
-            key={pt.id}
-            style={{ cursor: 'pointer' }}
-            onMouseEnter={() => setHoveredIdx(i)}
-            onMouseLeave={() => setHoveredIdx(null)}
-          >
-            <circle cx={pt.x} cy={pt.y} r="14" fill="transparent" />
-            <circle
-              cx={pt.x}
-              cy={pt.y}
-              r={hoveredIdx === i ? 6.5 : 5}
-              fill={i === coords.length - 1 ? '#FFFFFF' : '#3D2654'}
-              stroke="#3D2654"
-              strokeWidth="2.5"
-            />
-            <text
-              x={pt.x}
-              y={height - 10}
-              textAnchor="middle"
-              fontSize="10.5"
-              fill="#68587A"
-              fontWeight="600"
-            >
-              {pt.monthLabel}
-            </text>
-          </g>
-        ))}
-      </svg>
-
-      {hoveredIdx !== null && coords[hoveredIdx] && (
-        <div className="history-graph-tooltip">
-          <strong>{coords[hoveredIdx].monthLabel}:</strong> {coords[hoveredIdx].cycleLength} days cycle •{' '}
-          {coords[hoveredIdx].duration} days period ({coords[hoveredIdx].regularity})
-        </div>
-      )}
-    </div>
-  );
-}
-
-export default function CycleHistoryPanel({ analysis, onDeletePeriod }) {
+export default function CycleHistoryPanel({
+  analysis,
+  onEditPeriod,
+  onDeletePeriod,
+}) {
   const [expandedId, setExpandedId] = useState(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState(null);
+  const [activeFilter, setActiveFilter] = useState('all');
+  const [searchQuery, setSearchQuery] = useState('');
+
+  const filteredRows = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return analysis.historyRows.filter((row) => {
+      if (activeFilter === 'heavy' && row.peakFlow !== 'Heavy') return false;
+      if (activeFilter === 'clots' && !row.hasClots) return false;
+      if (activeFilter === 'symptoms' && row.loggedSymptoms.length === 0) return false;
+      if (activeFilter === 'notes' && row.notesList.length === 0) return false;
+
+      if (q) {
+        const haystack = [
+          row.monthLabel,
+          formatShortDate(row.startDate),
+          ...row.loggedSymptoms,
+          ...row.loggedMoods,
+          ...row.loggedProducts,
+          ...row.notesList.map((n) => n.text),
+        ]
+          .join(' ')
+          .toLowerCase();
+        if (!haystack.includes(q)) return false;
+      }
+
+      return true;
+    });
+  }, [analysis.historyRows, activeFilter, searchQuery]);
 
   if (!analysis.hasData) {
     return (
-      <div className="card history-empty-card">
-        <div className="history-empty-icon">
-          <CalendarHeart size={28} />
+      <div className="card mp-history-empty">
+        <div className="mp-history-empty-icon">
+          <CalendarHeart size={26} />
         </div>
-        <h3>No Cycle History Recorded Yet</h3>
+        <h3>No Period History Yet</h3>
         <p>
-          Once you save your first period start and end dates in the calendar above, your past cycles,
-          period durations, and regularity trend chart will appear here.
+          Once you log your first period start and end dates in the calendar above, your past
+          periods, flow peaks, pain scores, and daily check-in summaries will appear here.
         </p>
       </div>
     );
   }
 
   return (
-    <div className="card history-panel">
-      <div className="page-header" style={{ marginBottom: 16 }}>
+    <section className="card mp-history-card" aria-label="Period History">
+      <div className="mp-history-header">
         <div>
-          <h3 className="card-title" style={{ marginBottom: 2 }}>Cycle History</h3>
-          <p className="calendar-helper-text">
-            Calculated from your actual logged period start and end dates
+          <h3 className="mp-section-title">Period History</h3>
+          <p className="mp-section-sub">
+            Search, filter, edit, or inspect details for any logged period
           </p>
         </div>
-        <span className="status-badge moderate">
-          {analysis.historyRows.length} {analysis.historyRows.length === 1 ? 'Cycle' : 'Cycles'} Logged
-        </span>
+
+        <div className="mp-history-badges">
+          <span className="mp-count-pill">
+            {analysis.historyRows.length}{' '}
+            {analysis.historyRows.length === 1 ? 'Period' : 'Periods'} Logged
+          </span>
+          {analysis.avgPeriodDuration && (
+            <span className="mp-count-pill soft">
+              Avg. {analysis.avgPeriodDuration} days
+            </span>
+          )}
+        </div>
       </div>
 
-      <div className="grid-2-weighted" style={{ alignItems: 'start' }}>
-        {/* Records List */}
-        <div className="history-records-list">
-          {analysis.historyRows.map((row) => {
+      {/* Filter & Search Toolbar */}
+      <div className="mp-history-toolbar">
+        <div className="mp-filter-chips" role="tablist" aria-label="Filter periods">
+          {FILTERS.map((f) => (
+            <button
+              key={f.id}
+              type="button"
+              role="tab"
+              aria-selected={activeFilter === f.id}
+              className={`mp-filter-chip ${activeFilter === f.id ? 'active' : ''}`}
+              onClick={() => setActiveFilter(f.id)}
+            >
+              {f.label}
+            </button>
+          ))}
+        </div>
+
+        <div className="mp-history-search">
+          <Search size={14} />
+          <input
+            type="text"
+            placeholder="Search month, symptom, note..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            aria-label="Search period history"
+          />
+        </div>
+      </div>
+
+      {filteredRows.length === 0 ? (
+        <div className="mp-insight-empty">
+          No logged periods match this filter. Try selecting <strong>All</strong> or clearing your
+          search.
+        </div>
+      ) : (
+        <div className="mp-history-grid">
+          {filteredRows.map((row) => {
             const isExpanded = expandedId === row.id;
+            const isConfirming = confirmDeleteId === row.id;
+            const flowMeta = row.peakFlow ? FLOW_META[row.peakFlow] : null;
+            const painMeta = row.peakPain ? getPainMeta(row.peakPain) : null;
+            const hasDetails =
+              row.loggedSymptoms.length > 0 ||
+              row.loggedMoods.length > 0 ||
+              row.loggedBleeding.length > 0 ||
+              row.loggedProducts.length > 0 ||
+              row.loggedComfort.length > 0 ||
+              row.peakPain ||
+              row.hasClots ||
+              row.notesList.length > 0;
+
             return (
-              <div key={row.id} className="history-record-item">
-                <div className="history-record-main">
-                  <div>
-                    <div className="history-record-month">
-                      <strong>{row.monthLabel}</strong>
-                      <span
-                        className={`status-badge ${
-                          row.regularity === 'Regular'
-                            ? 'good'
-                            : row.regularity === 'Irregular'
-                            ? 'attention'
-                            : 'moderate'
-                        }`}
-                      >
-                        {row.regularity}
-                      </span>
-                    </div>
-                    <div className="history-record-dates">
-                      {formatShortDate(row.startDate)} – {formatShortDate(row.endDate)}
-                    </div>
-                    <div className="history-record-metrics">
-                      <span>Period: <strong>{row.duration} days</strong></span>
-                      <span>•</span>
-                      <span>
-                        Cycle Length:{' '}
-                        <strong>{row.cycleLength ? `${row.cycleLength} days` : 'First logged cycle'}</strong>
-                      </span>
-                    </div>
+              <article key={row.id} className={`mp-period-card ${isExpanded ? 'expanded' : ''}`}>
+                <div className="mp-period-card-top">
+                  <div className="mp-period-date-badge">
+                    <Droplets size={16} />
                   </div>
 
-                  <div className="history-record-actions">
-                    <button
-                      type="button"
-                      className="btn-ghost"
-                      style={{ padding: '6px 8px', fontSize: '0.8rem' }}
-                      onClick={() => setExpandedId(isExpanded ? null : row.id)}
-                    >
-                      {isExpanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
-                      Details
-                    </button>
-                    <button
-                      type="button"
-                      className="btn-ghost"
-                      style={{ padding: '6px 8px', color: '#d94668' }}
-                      aria-label={`Delete cycle starting ${row.startDate}`}
-                      onClick={() => onDeletePeriod(row.id)}
-                    >
-                      <Trash2 size={15} />
-                    </button>
+                  <div className="mp-period-main-info">
+                    <div className="mp-period-month-row">
+                      <strong>{row.monthLabel}</strong>
+                      <span className="mp-duration-chip">
+                        {row.duration} {row.duration === 1 ? 'day' : 'days'}
+                      </span>
+                      {flowMeta && (
+                        <span
+                          className="mp-flow-chip"
+                          style={{
+                            backgroundColor: flowMeta.bg,
+                            color: flowMeta.color,
+                            borderColor: flowMeta.border,
+                          }}
+                        >
+                          {row.peakFlow} flow
+                        </span>
+                      )}
+                      {row.hasClots && <span className="mp-clot-chip">Clots</span>}
+                      {painMeta && (
+                        <span
+                          className="mp-flow-chip"
+                          style={{
+                            backgroundColor: painMeta.bg,
+                            color: painMeta.color,
+                            borderColor: 'transparent',
+                          }}
+                        >
+                          Pain {row.peakPain}/10
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="mp-period-range">
+                      {formatShortDate(row.startDate)} – {formatShortDate(row.endDate)}
+                    </div>
+
+                    <div className="mp-period-meta">
+                      {row.daysSincePrevious
+                        ? `${row.daysSincePrevious} days since previous period`
+                        : 'Earliest logged period'}
+                      {' • '}
+                      {row.logCount} check-in{row.logCount === 1 ? '' : 's'}
+                      {row.totalProductsUsed > 0
+                        ? ` • ${row.totalProductsUsed} product changes`
+                        : ''}
+                    </div>
                   </div>
                 </div>
 
+                {/* Action Row */}
+                <div className="mp-period-card-actions">
+                  <button
+                    type="button"
+                    className="mp-card-action-btn"
+                    onClick={() => setExpandedId(isExpanded ? null : row.id)}
+                  >
+                    {isExpanded ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+                    {isExpanded ? 'Hide Details' : 'Details'}
+                  </button>
+
+                  <div className="mp-card-action-right">
+                    {!isConfirming ? (
+                      <>
+                        <button
+                          type="button"
+                          className="mp-icon-btn"
+                          aria-label={`Edit period starting ${row.startDate}`}
+                          title="Edit dates"
+                          onClick={() => onEditPeriod?.(row)}
+                        >
+                          <Pencil size={14} />
+                        </button>
+                        <button
+                          type="button"
+                          className="mp-icon-btn danger"
+                          aria-label={`Delete period starting ${row.startDate}`}
+                          title="Delete period"
+                          onClick={() => setConfirmDeleteId(row.id)}
+                        >
+                          <Trash2 size={14} />
+                        </button>
+                      </>
+                    ) : (
+                      <div className="mp-confirm-delete">
+                        <span>Delete?</span>
+                        <button
+                          type="button"
+                          className="mp-confirm-yes"
+                          onClick={() => {
+                            onDeletePeriod(row.id);
+                            setConfirmDeleteId(null);
+                          }}
+                        >
+                          Yes
+                        </button>
+                        <button
+                          type="button"
+                          className="mp-confirm-no"
+                          onClick={() => setConfirmDeleteId(null)}
+                        >
+                          No
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {/* Expanded Details */}
                 {isExpanded && (
-                  <div className="history-record-expanded">
-                    <div>
-                      <span className="expanded-label">Logged Symptoms:</span>{' '}
-                      {row.loggedSymptoms.length > 0 ? row.loggedSymptoms.join(', ') : 'None recorded'}
-                    </div>
-                    <div>
-                      <span className="expanded-label">Logged Moods:</span>{' '}
-                      {row.loggedMoods.length > 0 ? row.loggedMoods.join(', ') : 'None recorded'}
-                    </div>
-                    <div>
-                      <span className="expanded-label">Daily Check-ins in Cycle:</span> {row.logCount}
-                    </div>
+                  <div className="mp-period-details">
+                    {!hasDetails ? (
+                      <p className="mp-details-empty">
+                        No daily symptoms, moods, flow, or notes recorded in this period window yet.
+                      </p>
+                    ) : (
+                      <>
+                        <div className="mp-detail-line">
+                          <span className="mp-detail-key">Symptoms</span>
+                          <span className="mp-detail-val">
+                            {row.loggedSymptoms.length > 0 ? row.loggedSymptoms.join(', ') : 'None'}
+                            {row.loggedSeverities.length > 0 &&
+                              ` (${row.loggedSeverities.join(', ')})`}
+                          </span>
+                        </div>
+
+                        <div className="mp-detail-line">
+                          <span className="mp-detail-key">Moods</span>
+                          <span className="mp-detail-val">
+                            {row.loggedMoods.length > 0 ? row.loggedMoods.join(', ') : 'None'}
+                          </span>
+                        </div>
+
+                        <div className="mp-detail-line">
+                          <span className="mp-detail-key">Flow Logged</span>
+                          <span className="mp-detail-val">
+                            {row.loggedBleeding.length > 0 ? row.loggedBleeding.join(', ') : 'None'}
+                            {row.hasClots ? ' (Clotting noted)' : ''}
+                          </span>
+                        </div>
+
+                        {row.loggedProducts.length > 0 && (
+                          <div className="mp-detail-line">
+                            <span className="mp-detail-key">Products</span>
+                            <span className="mp-detail-val">
+                              {row.loggedProducts.join(', ')}
+                              {row.totalProductsUsed > 0 ? ` (${row.totalProductsUsed} used)` : ''}
+                            </span>
+                          </div>
+                        )}
+
+                        {row.loggedComfort.length > 0 && (
+                          <div className="mp-detail-line">
+                            <span className="mp-detail-key">Comfort Care</span>
+                            <span className="mp-detail-val">{row.loggedComfort.join(', ')}</span>
+                          </div>
+                        )}
+
+                        {row.notesList.length > 0 && (
+                          <div className="mp-detail-notes">
+                            <span className="mp-detail-key">
+                              <NotebookPen size={13} /> Notes
+                            </span>
+                            <ul>
+                              {row.notesList.slice(0, 4).map((item) => (
+                                <li key={item.date}>
+                                  <strong>{formatCompactDate(item.date)}:</strong> {item.text}
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        )}
+                      </>
+                    )}
                   </div>
                 )}
-              </div>
+              </article>
             );
           })}
         </div>
-
-        {/* Regularity Graph */}
-        <CycleRegularityGraph
-          historyRows={analysis.historyRows}
-          avgCycleLength={analysis.avgCycleLength}
-        />
-      </div>
-    </div>
+      )}
+    </section>
   );
 }
