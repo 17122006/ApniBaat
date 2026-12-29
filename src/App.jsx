@@ -1,3 +1,4 @@
+
 import React, { useMemo, useState } from 'react';
 import {
   LayoutDashboard,
@@ -18,6 +19,7 @@ import {
   ArrowLeftRight,
   CheckCircle2,
 } from 'lucide-react';
+
 import AuthScreen from './components/AuthScreen';
 import { LotusLogo, AvatarSinchana, AvatarDoctor } from './components/Illustrations';
 import DashboardView from './components/patient/DashboardView';
@@ -30,6 +32,7 @@ import ConsultDoctorView from './components/patient/ConsultDoctorView';
 import ProgressView from './components/patient/ProgressView';
 import SettingsView from './components/patient/SettingsView';
 import { DoctorPortalView } from './components/DoctorViews';
+
 import {
   INITIAL_PATIENT,
   INITIAL_DOCTOR,
@@ -38,6 +41,7 @@ import {
   INITIAL_MESSAGES,
   computeHealthAssessment,
 } from './data/mockData';
+
 import { loadSession, saveSession, clearSession } from './utils/authSecurity';
 
 const PATIENT_NAV = [
@@ -61,10 +65,13 @@ const DOCTOR_NAV = [
 
 export default function App() {
   const savedUser = useMemo(() => loadSession(), []);
+
   const [isAuthenticated, setIsAuthenticated] = useState(Boolean(savedUser));
+
   const [authPortal, setAuthPortal] = useState(() => {
     if (typeof window !== 'undefined') {
       const params = new URLSearchParams(window.location.search);
+
       if (
         params.get('portal') === 'doctor' ||
         window.location.pathname.toLowerCase().includes('doctor') ||
@@ -73,10 +80,13 @@ export default function App() {
         return 'doctor';
       }
     }
+
     return savedUser?.role === 'doctor' ? 'doctor' : 'patient';
   });
-  const [role, setRole] = useState(savedUser?.role || 'patient'); // 'patient' | 'doctor'
+
+  const [role, setRole] = useState(savedUser?.role || 'patient');
   const [authPicture, setAuthPicture] = useState(savedUser?.picture || '');
+
   const [patientView, setPatientView] = useState('dashboard');
   const [doctorView, setDoctorView] = useState('doctor-panel');
 
@@ -90,6 +100,7 @@ export default function App() {
         }
       : INITIAL_PATIENT
   );
+
   const [doctor, setDoctor] = useState(() =>
     savedUser?.role === 'doctor'
       ? {
@@ -101,6 +112,7 @@ export default function App() {
         }
       : INITIAL_DOCTOR
   );
+
   const [reports, setReports] = useState(INITIAL_PATIENT_REPORTS);
   const [appointments] = useState(INITIAL_APPOINTMENTS);
   const [messages, setMessages] = useState(INITIAL_MESSAGES);
@@ -109,10 +121,14 @@ export default function App() {
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [toast, setToast] = useState('');
 
-  const assessment = useMemo(() => computeHealthAssessment(patient), [patient]);
+  const assessment = useMemo(
+    () => computeHealthAssessment(patient),
+    [patient]
+  );
 
   const showToast = (msg) => {
     setToast(msg);
+
     setTimeout(() => {
       setToast((prev) => (prev === msg ? '' : prev));
     }, 3200);
@@ -131,11 +147,15 @@ export default function App() {
     setRole(nextRole);
     setAuthPortal(nextRole);
     setAuthPicture(picture);
+
     const resolvedName =
       nextRole === 'doctor' ? name || doctor.name : name || patient.name;
+
     const resolvedEmail =
       nextRole === 'doctor' ? email || doctor.email : email || patient.email;
+
     const resolvedAge = age || patient.age;
+
     const resolvedSpecialty =
       nextRole === 'doctor' ? specialty || doctor.specialty : '';
 
@@ -146,6 +166,7 @@ export default function App() {
         email: resolvedEmail,
         age: resolvedAge,
       }));
+
       setPatientView('dashboard');
     } else {
       setDoctor({
@@ -155,6 +176,7 @@ export default function App() {
         specialty: resolvedSpecialty,
         licenseId,
       });
+
       setDoctorView('doctor-panel');
     }
 
@@ -168,8 +190,10 @@ export default function App() {
       picture,
       provider,
     });
+
     setIsAuthenticated(true);
     setUserMenuOpen(false);
+
     showToast(
       provider === 'google'
         ? `Signed in securely via Gmail as ${resolvedName}!`
@@ -196,11 +220,13 @@ export default function App() {
 
     if (typeof window !== 'undefined') {
       const url = new URL(window.location.href);
+
       if (targetPortal === 'doctor') {
         url.searchParams.set('portal', 'doctor');
       } else {
         url.searchParams.delete('portal');
       }
+
       window.history.replaceState({}, '', url.toString());
     }
   };
@@ -210,16 +236,26 @@ export default function App() {
       ...prev,
       ...cycleData,
     }));
+
     showToast('Period details saved! Health Analysis updated.');
   };
 
   const handleUpdateNextWeek = () => {
     const nextWk = patient.currentWeek >= 4 ? 1 : patient.currentWeek + 1;
-    setPatient((prev) => ({ ...prev, currentWeek: nextWk }));
+
+    setPatient((prev) => ({
+      ...prev,
+      currentWeek: nextWk,
+    }));
+
     showToast(`Updated routine to Week ${nextWk}!`);
   };
 
-  const handleSendReportToDoctor = ({ fileName, notes, doctorName = 'Dr. Mehta' }) => {
+  const handleSendReportToDoctor = ({
+    fileName,
+    notes,
+    doctorName = 'Dr. Mehta',
+  }) => {
     const newReport = {
       id: `rep-${Date.now()}`,
       patientName: patient.name,
@@ -236,7 +272,9 @@ export default function App() {
       recommendations: ['Pending specialist review'],
       status: 'Pending Review',
     };
+
     setReports((prev) => [newReport, ...prev]);
+
     showToast(`Health report sent to ${doctorName}!`);
   };
 
@@ -248,7 +286,9 @@ export default function App() {
       time: 'Just now',
       text,
     };
+
     setMessages((prev) => [...prev, newMsg]);
+
     showToast('Message sent!');
   };
 
@@ -259,37 +299,59 @@ export default function App() {
           ? {
               ...r,
               status: 'Reviewed',
-              recommendations: [...r.recommendations.filter((x) => x !== 'Pending specialist review'), recText],
+              recommendations: [
+                ...r.recommendations.filter(
+                  (x) => x !== 'Pending specialist review'
+                ),
+                recText,
+              ],
             }
           : r
       )
     );
+
     showToast('Clinical recommendation added!');
   };
 
   const handleMarkReviewed = (reportId) => {
     setReports((prev) =>
-      prev.map((r) => (r.id === reportId ? { ...r, status: 'Reviewed' } : r))
+      prev.map((r) =>
+        r.id === reportId ? { ...r, status: 'Reviewed' } : r
+      )
     );
+
     showToast('Report marked as Reviewed.');
   };
 
   const handleUpdateProfile = (profileUpdates) => {
-    setPatient((prev) => ({ ...prev, ...profileUpdates }));
+    setPatient((prev) => ({
+      ...prev,
+      ...profileUpdates,
+    }));
+
     showToast('Profile settings saved!');
   };
 
   if (!isAuthenticated) {
-    return <AuthScreen onLogin={handleLogin} initialPortal={authPortal} />;
+    return (
+      <AuthScreen
+        onLogin={handleLogin}
+        initialPortal={authPortal}
+      />
+    );
   }
 
   const navItems = role === 'patient' ? PATIENT_NAV : DOCTOR_NAV;
   const activeNavId = role === 'patient' ? patientView : doctorView;
-  const pendingCount = reports.filter((r) => r.status !== 'Reviewed').length;
+
+  const pendingCount = reports.filter(
+    (r) => r.status !== 'Reviewed'
+  ).length;
 
   return (
     <div className="app-shell">
       <div className="app-frame">
+
         {/* Topbar */}
         <header className="topbar">
           <div className="topbar-left">
@@ -301,15 +363,23 @@ export default function App() {
             >
               <Menu size={20} />
             </button>
+
             <div
               className="brand-lockup"
               role="button"
               tabIndex={0}
-              onClick={() => (role === 'patient' ? setPatientView('dashboard') : setDoctorView('doctor-panel'))}
+              onClick={() =>
+                role === 'patient'
+                  ? setPatientView('dashboard')
+                  : setDoctorView('doctor-panel')
+              }
               onKeyDown={(e) => {
                 if (e.key === 'Enter') {
-                  if (role === 'patient') setPatientView('dashboard');
-                  else setDoctorView('doctor-panel');
+                  if (role === 'patient') {
+                    setPatientView('dashboard');
+                  } else {
+                    setDoctorView('doctor-panel');
+                  }
                 }
               }}
             >
@@ -319,19 +389,20 @@ export default function App() {
           </div>
 
           <div className="topbar-right">
-            <button
-              type="button"
-              className="role-switch-pill"
-              onClick={() => handleOpenPortalLogin(role === 'patient' ? 'doctor' : 'patient')}
-              title={
-                role === 'patient'
-                  ? 'Sign out and open Doctor Login'
-                  : 'Sign out and open Patient Login'
-              }
-            >
-              <ArrowLeftRight size={14} />
-              {role === 'patient' ? 'Doctor Login' : 'Patient Login'}
-            </button>
+
+            {/* Patient dashboard: Doctor Login button removed */}
+            {/* Doctor dashboard: Patient Login button remains */}
+            {role === 'doctor' && (
+              <button
+                type="button"
+                className="role-switch-pill"
+                onClick={() => handleOpenPortalLogin('patient')}
+                title="Sign out and open Patient Login"
+              >
+                <ArrowLeftRight size={14} />
+                Patient Login
+              </button>
+            )}
 
             <button
               type="button"
@@ -350,22 +421,32 @@ export default function App() {
               ) : (
                 <AvatarDoctor size={30} />
               )}
+
               <span className="user-pill-name">
-                {role === 'patient' ? `Hi, ${patient.name}` : doctor.name}
+                {role === 'patient'
+                  ? `Hi, ${patient.name}`
+                  : doctor.name}
               </span>
+
               <ChevronDown size={15} color="#7B48A3" />
             </button>
 
             {userMenuOpen && (
               <div className="user-dropdown">
-                <button
-                  type="button"
-                  className="user-dropdown-item"
-                  onClick={() => handleOpenPortalLogin(role === 'patient' ? 'doctor' : 'patient')}
-                >
-                  <ArrowLeftRight size={15} />
-                  {role === 'patient' ? 'Sign in as Doctor' : 'Sign in as Patient'}
-                </button>
+
+                {/* Patient dashboard: Sign in as Doctor removed */}
+                {/* Doctor dashboard: Sign in as Patient remains */}
+                {role === 'doctor' && (
+                  <button
+                    type="button"
+                    className="user-dropdown-item"
+                    onClick={() => handleOpenPortalLogin('patient')}
+                  >
+                    <ArrowLeftRight size={15} />
+                    Sign in as Patient
+                  </button>
+                )}
+
                 {role === 'patient' && (
                   <button
                     type="button"
@@ -375,11 +456,18 @@ export default function App() {
                       setUserMenuOpen(false);
                     }}
                   >
-                    <Settings size={15} /> Profile Settings
+                    <Settings size={15} />
+                    Profile Settings
                   </button>
                 )}
-                <button type="button" className="user-dropdown-item danger" onClick={handleLogout}>
-                  <LogOut size={15} /> Logout
+
+                <button
+                  type="button"
+                  className="user-dropdown-item danger"
+                  onClick={handleLogout}
+                >
+                  <LogOut size={15} />
+                  Logout
                 </button>
               </div>
             )}
@@ -393,22 +481,32 @@ export default function App() {
               {navItems.map((item) => {
                 const Icon = item.icon;
                 const isActive = activeNavId === item.id;
+
                 return (
                   <button
                     key={item.id}
                     type="button"
                     className={`nav-item ${isActive ? 'active' : ''}`}
                     onClick={() => {
-                      if (role === 'patient') setPatientView(item.id);
-                      else setDoctorView(item.id);
+                      if (role === 'patient') {
+                        setPatientView(item.id);
+                      } else {
+                        setDoctorView(item.id);
+                      }
+
                       setMobileNavOpen(false);
                     }}
                   >
                     <Icon size={18} />
                     <span>{item.label}</span>
-                    {role === 'doctor' && item.id === 'patient-reports' && pendingCount > 0 && (
-                      <span className="sidebar-badge">{pendingCount}</span>
-                    )}
+
+                    {role === 'doctor' &&
+                      item.id === 'patient-reports' &&
+                      pendingCount > 0 && (
+                        <span className="sidebar-badge">
+                          {pendingCount}
+                        </span>
+                      )}
                   </button>
                 );
               })}
@@ -436,6 +534,7 @@ export default function App() {
                     onNavigate={setPatientView}
                   />
                 )}
+
                 {patientView === 'track-cycle' && (
                   <TrackCycleView
                     patient={patient}
@@ -444,6 +543,7 @@ export default function App() {
                     onNavigate={setPatientView}
                   />
                 )}
+
                 {patientView === 'health-analysis' && (
                   <HealthAnalysisView
                     patient={patient}
@@ -451,6 +551,7 @@ export default function App() {
                     onNavigate={setPatientView}
                   />
                 )}
+
                 {patientView === 'cyst-detection' && (
                   <CystDetectionView
                     patient={patient}
@@ -465,21 +566,32 @@ export default function App() {
                     }
                   />
                 )}
+
                 {patientView === 'diet-plans' && (
                   <DietPlanView
                     currentWeek={patient.currentWeek}
-                    onSelectWeek={(wk) => setPatient((prev) => ({ ...prev, currentWeek: wk }))}
+                    onSelectWeek={(wk) =>
+                      setPatient((prev) => ({
+                        ...prev,
+                        currentWeek: wk,
+                      }))
+                    }
                     onUpdateNextWeek={handleUpdateNextWeek}
                   />
                 )}
+
                 {patientView === 'health-report' && (
                   <HealthReportView
                     patient={patient}
                     assessment={assessment}
-                    onDownloadPdf={() => showToast('Preparing printable Health Report PDF...')}
+                    onDownloadPdf={() =>
+                      showToast('Preparing printable Health Report PDF...')
+                    }
                   />
                 )}
+
                 {patientView === 'progress' && <ProgressView />}
+
                 {patientView === 'consult-doctor' && (
                   <ConsultDoctorView
                     patient={patient}
@@ -488,8 +600,12 @@ export default function App() {
                     onSendMessage={handleSendMessage}
                   />
                 )}
+
                 {patientView === 'settings' && (
-                  <SettingsView patient={patient} onUpdateProfile={handleUpdateProfile} />
+                  <SettingsView
+                    patient={patient}
+                    onUpdateProfile={handleUpdateProfile}
+                  />
                 )}
               </>
             ) : (

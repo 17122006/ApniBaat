@@ -126,3 +126,341 @@
     align-items: flex-start;
   }
 }
+
+/* Modern Dashboard */
+
+.dashboard-page {
+  display: flex;
+  flex-direction: column;
+  gap: 25px;
+}
+
+/* Welcome Banner */
+
+.welcome-banner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  overflow: hidden;
+  min-height: 260px;
+  padding: 35px 42px;
+  border-radius: 24px;
+  background: linear-gradient(120deg, #fce7ef, #f2eafa 55%, #e9edff);
+  border: 1px solid #f1dce9;
+}
+
+.welcome-content {
+  position: relative;
+  z-index: 2;
+  max-width: 570px;
+}
+
+.welcome-tag,
+.dashboard-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #98608b;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.3px;
+}
+
+.welcome-banner h2 {
+  margin: 15px 0 10px;
+  color: #422b49;
+  font-size: clamp(26px, 3vw, 36px);
+  line-height: 1.2;
+}
+
+.welcome-banner p {
+  max-width: 470px;
+  color: #765f78;
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.welcome-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 11px;
+  margin-top: 23px;
+}
+
+.welcome-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.welcome-illustration-wrap {
+  position: relative;
+  z-index: 2;
+  width: 240px;
+  flex-shrink: 0;
+}
+
+.welcome-decoration {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.decoration-one {
+  width: 190px;
+  height: 190px;
+  right: 90px;
+  top: -90px;
+}
+
+.decoration-two {
+  width: 140px;
+  height: 140px;
+  right: 10px;
+  bottom: -85px;
+}
+
+/* Section Heading */
+
+.dashboard-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 3px;
+}
+
+.dashboard-section-heading h3 {
+  margin: 6px 0;
+  color: var(--text-primary);
+  font-size: 21px;
+}
+
+.dashboard-section-heading p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.dashboard-heading-icon,
+.journey-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: #f2eafa;
+  color: #9564a7;
+}
+
+/* Statistic Cards */
+
+.stat-grid-4 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 17px;
+}
+
+.stat-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 11px;
+  min-width: 0;
+  padding: 20px;
+  text-align: left;
+  border: 1px solid #eee8f1;
+  border-radius: 19px;
+  background: white;
+  cursor: pointer;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.stat-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 28px rgba(80, 50, 90, 0.09);
+}
+
+.stat-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.stat-icon {
+  display: grid;
+  place-items: center;
+  width: 43px;
+  height: 43px;
+  border-radius: 14px;
+}
+
+.stat-icon.blue {
+  background: #e9f1ff;
+  color: #668bd4;
+}
+
+.stat-icon.pink {
+  background: #ffeaf0;
+  color: #d8759b;
+}
+
+.stat-icon.mint {
+  background: #e4f7ef;
+  color: #56a989;
+}
+
+.stat-icon.amber {
+  background: #fff3df;
+  color: #d39a45;
+}
+
+.stat-arrow {
+  color: #aaa0b1;
+  transition: transform 0.2s ease;
+}
+
+.stat-card:hover .stat-arrow {
+  transform: translateX(4px);
+}
+
+.stat-label {
+  color: #807486;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.stat-value {
+  color: #3e3046;
+  font-size: 18px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.stat-description {
+  color: #a198a7;
+  font-size: 11px;
+}
+
+/* Health Journey */
+
+.dashboard-journey-card {
+  padding: 25px;
+  border-radius: 21px;
+  border: 1px solid #eee8f1;
+  background: white;
+}
+
+.journey-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+}
+
+.journey-top .card-title {
+  margin-top: 7px;
+}
+
+.journey-subtitle {
+  margin-top: 5px;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.journey-chart-wrap {
+  width: 100%;
+  margin-top: 20px;
+  overflow: hidden;
+}
+
+.journey-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding-top: 17px;
+  border-top: 1px solid #f0ebf2;
+}
+
+.journey-note {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #88728e;
+  font-size: 12px;
+}
+
+.journey-note svg {
+  flex-shrink: 0;
+  color: #b17db5;
+}
+
+/* Responsive */
+
+@media (max-width: 1050px) {
+  .stat-grid-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .welcome-banner {
+    padding: 28px;
+  }
+}
+
+@media (max-width: 650px) {
+  .dashboard-page {
+    gap: 19px;
+  }
+
+  .welcome-banner {
+    min-height: auto;
+    padding: 25px 20px;
+  }
+
+  .welcome-illustration-wrap {
+    display: none;
+  }
+
+  .welcome-banner h2 {
+    font-size: 27px;
+  }
+
+  .welcome-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .welcome-actions button {
+    width: 100%;
+  }
+
+  .stat-grid-4 {
+    gap: 11px;
+  }
+
+  .stat-card {
+    padding: 14px;
+    border-radius: 15px;
+  }
+
+  .stat-value {
+    font-size: 15px;
+  }
+
+  .stat-description {
+    line-height: 1.5;
+  }
+
+  .dashboard-journey-card {
+    padding: 17px;
+  }
+
+  .journey-bottom {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
