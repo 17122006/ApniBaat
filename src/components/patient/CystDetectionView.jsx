@@ -15,7 +15,10 @@ import {
 } from 'lucide-react';
 import './CystDetectionView.css';
 
-const API_BASE = import.meta.env.VITE_CYST_API_URL || 'https://apnibaat-cyst-api.onrender.com';
+const API_BASE =
+  import.meta.env.VITE_CYST_API_URL ||
+  'https://apnibaat-cyst-api.onrender.com';
+
 const ALLOWED_EXTENSIONS = ['jpg', 'jpeg', 'png', 'webp'];
 const MAX_FILE_BYTES = 10 * 1024 * 1024;
 
@@ -49,10 +52,12 @@ function formatDetectionClass(rawClass) {
   if (CLASS_LABEL_MAP[rawClass]) {
     return CLASS_LABEL_MAP[rawClass];
   }
+
   const cleaned = String(rawClass || 'Detected Region')
     .replace(/^\d+(?:-\d+)*_/, '')
     .replace(/[-_]+/g, ' ')
     .trim();
+
   return {
     title: cleaned || 'Detected Region',
     tag: rawClass || 'YOLO',
@@ -61,9 +66,11 @@ function formatDetectionClass(rawClass) {
 
 function formatBytes(bytes) {
   if (!bytes) return '0 KB';
+
   if (bytes < 1024 * 1024) {
     return `${Math.max(1, Math.round(bytes / 1024))} KB`;
   }
+
   return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
 }
 
@@ -76,7 +83,7 @@ export default function CystDetectionView({
   const fileInputRef = useRef(null);
   const createdUrlsRef = useRef([]);
 
-  const [apiStatus, setApiStatus] = useState('checking'); // 'checking' | 'online' | 'offline'
+  const [apiStatus, setApiStatus] = useState('checking');
   const [selectedFile, setSelectedFile] = useState(null);
   const [previewUrl, setPreviewUrl] = useState('');
   const [scanType, setScanType] = useState(SCAN_TYPE_OPTIONS[0]);
@@ -85,63 +92,76 @@ export default function CystDetectionView({
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [result, setResult] = useState(null);
-  const [viewMode, setViewMode] = useState('annotated'); // 'annotated' | 'original' | 'split'
+  const [viewMode, setViewMode] = useState('annotated');
   const [scanHistory, setScanHistory] = useState([]);
 
- const checkApiHealth = useCallback(async (signal) => {
-  setApiStatus('checking');
+  // Check backend health
+  const checkApiHealth = useCallback(async (signal) => {
+    setApiStatus('checking');
 
-  try {
-    const res = await fetch(`${API_BASE}/health`, {
-      method: 'GET',
-      signal
-    });
+    try {
+      const res = await fetch(`${API_BASE}/health`, {
+        method: 'GET',
+        signal,
+      });
 
-    if (!res.ok) {
-      throw new Error('AI server is unavailable');
+      if (!res.ok) {
+        throw new Error('AI server unavailable');
+      }
+
+      const data = await res.json();
+      setApiStatus(data.status === 'online' ? 'online' : 'offline');
+
+    } catch (err) {
+      if (err.name !== 'AbortError') {
+        setApiStatus('offline');
+      }
     }
-
-    const data = await res.json();
-
-    setApiStatus(data.status === 'online' ? 'online' : 'offline');
-
-  } catch (err) {
-    if (err.name !== 'AbortError') {
-      setApiStatus('offline');
-    }
-  }
-}, []);
+  }, []);
 
   useEffect(() => {
     const controller = new AbortController();
+
     checkApiHealth(controller.signal);
+
     return () => controller.abort();
   }, [checkApiHealth]);
 
   useEffect(() => {
     return () => {
-      createdUrlsRef.current.forEach((url) => URL.revokeObjectURL(url));
+      createdUrlsRef.current.forEach((url) =>
+        URL.revokeObjectURL(url)
+      );
       createdUrlsRef.current = [];
     };
   }, []);
 
+  // Select and validate image
   const validateAndSelectFile = (file) => {
     if (!file) return;
+
     setErrorMsg('');
 
-    const ext = file.name.split('.').pop()?.toLowerCase() || '';
+    const ext =
+      file.name.split('.').pop()?.toLowerCase() || '';
+
     if (!ALLOWED_EXTENSIONS.includes(ext)) {
-      setErrorMsg('Please upload a JPG, JPEG, PNG, or WEBP scan image.');
+      setErrorMsg(
+        'Please upload a JPG, JPEG, PNG, or WEBP scan image.'
+      );
       return;
     }
 
     if (file.size > MAX_FILE_BYTES) {
-      setErrorMsg('Image exceeds the 10 MB limit. Please choose a smaller file.');
+      setErrorMsg(
+        'Image exceeds the 10 MB limit. Please choose a smaller file.'
+      );
       return;
     }
 
     const nextUrl = URL.createObjectURL(file);
     createdUrlsRef.current.push(nextUrl);
+
     setSelectedFile(file);
     setPreviewUrl(nextUrl);
     setResult(null);
@@ -157,6 +177,7 @@ export default function CystDetectionView({
   const handleDrop = (e) => {
     e.preventDefault();
     setIsDragging(false);
+
     const file = e.dataTransfer.files?.[0];
     validateAndSelectFile(file);
   };
@@ -168,9 +189,10 @@ export default function CystDetectionView({
     setErrorMsg('');
   };
 
+  // MAIN PREDICTION FUNCTION
   const handleRunDetection = async () => {
     if (!selectedFile) {
-      setErrorMsg('Please select or drop an ultrasound/scan image first.');
+      setErrorMsg('Please select a scan image first.');
       return;
     }
 
@@ -180,83 +202,170 @@ export default function CystDetectionView({
     const formData = new FormData();
     formData.append('image', selectedFile);
 
+    const isUltrasound =
+      scanType.toLowerCase().includes('ultrasound');
+
+    const endpoint = isUltrasound
+      ? `${API_BASE}/predict-ultrasound`
+      : `${API_BASE}/predict`;
+
     try {
-      const response = await fetch(`${API_BASE}/predict`, {
+      console.log('Sending prediction request:', endpoint);
+
+      const response = await fetch(endpoint, {
         method: 'POST',
         body: formData,
       });
 
-      const payload = await response.json().catch(() => ({}));
+      const payload = await response.json();
+
+      console.log('AI prediction response:', payload);
 
       if (!response.ok || !payload.success) {
-        throw new Error(payload.error || 'Could not analyze scan. Please verify the image and retry.');
+        throw new Error(
+          payload.error ||
+          'Could not analyze scan. Please try again.'
+        );
       }
 
-      const topConfidence = payload.detections?.length
-        ? Math.max(...payload.detections.map((d) => Number(d.confidence) || 0))
-        : 0;
+      const detections = payload.detections || [];
 
-      const scanEntry = {
-        id: `scan-${Date.now()}`,
-        fileName: selectedFile.name,
-        scanType,
-        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-        originalUrl: previewUrl,
-        annotatedDataUrl: `data:image/jpeg;base64,${payload.annotated_image}`,
-        detections: payload.detections || [],
-        count: payload.count ?? (payload.detections?.length || 0),
-        topConfidence,
-      };
+      // Ultrasound classification result
+      const predictedClass = isUltrasound
+        ? (
+            payload.prediction ||
+            payload.predicted_class ||
+            payload.class_name ||
+            'Prediction unavailable'
+          )
+        : null;
+
+      let classificationConfidence =
+        Number(payload.confidence) || 0;
+
+      if (
+        classificationConfidence > 0 &&
+        classificationConfidence <= 1
+      ) {
+        classificationConfidence *= 100;
+      }
+
+      const topConfidence = isUltrasound
+        ? classificationConfidence
+        : detections.length
+          ? Math.max(
+              ...detections.map(
+                (d) => Number(d.confidence) || 0
+              )
+            )
+          : 0;
+
+      const annotatedDataUrl = payload.annotated_image
+        ? `data:image/jpeg;base64,${payload.annotated_image}`
+        : previewUrl;
+
+     const isSegmentation = payload.model_type === 'segmentation';
+
+const scanEntry = {
+  id: `scan-${Date.now()}`,
+  fileName: selectedFile.name,
+  scanType,
+  timestamp: new Date().toLocaleTimeString([], {
+    hour: '2-digit',
+    minute: '2-digit',
+  }),
+  originalUrl: previewUrl,
+  annotatedDataUrl,
+  detections,
+  count: payload.count ?? detections.length,
+  topConfidence: isSegmentation
+    ? Math.max(
+        0,
+        ...detections.map(d => Number(d.confidence) || 0)
+      )
+    : topConfidence,
+  isClassification: !isSegmentation && isUltrasound,
+  predictedClass,
+  classificationConfidence,
+};
 
       setApiStatus('online');
       setResult(scanEntry);
       setViewMode('annotated');
-      setScanHistory((prev) => [scanEntry, ...prev].slice(0, 6));
+
+      setScanHistory((prev) =>
+        [scanEntry, ...prev].slice(0, 6)
+      );
 
       if (typeof onScanComplete === 'function') {
         onScanComplete(scanEntry);
       }
+
     } catch (err) {
+      console.error('Cyst prediction error:', err);
+
       const isNetworkError =
-        err instanceof TypeError || /failed to fetch|network/i.test(err.message || '');
+        err instanceof TypeError ||
+        /failed to fetch|network/i.test(
+          err.message || ''
+        );
+
       if (isNetworkError) {
         setApiStatus('offline');
         setErrorMsg(
-          'Unable to reach the Cyst Detection AI server at http://127.0.0.1:5000. Start it with "python backend/app.py" and try again.'
+          'Unable to reach the AI server. Please check the backend connection.'
         );
       } else {
-        setErrorMsg(err.message || 'Analysis failed. Please try another scan image.');
+        setErrorMsg(
+          err.message ||
+          'Analysis failed. Please try another scan image.'
+        );
       }
+
     } finally {
       setIsAnalyzing(false);
     }
   };
 
+  // Download annotated image
   const handleDownloadAnnotated = () => {
     if (!result?.annotatedDataUrl) return;
+
     const link = document.createElement('a');
     link.href = result.annotatedDataUrl;
-    const baseName = result.fileName.replace(/\.[^.]+$/, '');
+
+    const baseName = result.fileName.replace(
+      /\.[^.]+$/,
+      ''
+    );
+
     link.download = `${baseName}_cyst_detection.jpg`;
     link.click();
   };
 
+  // Share result
   const handleShareWithDoctor = () => {
     if (!result) return;
-    const summaryClasses =
-      result.detections.length > 0
+
+    const summaryClasses = result.isClassification
+      ? `${result.predictedClass} (${result.classificationConfidence.toFixed(2)}% confidence)`
+      : result.detections.length > 0
         ? result.detections
-            .map((d) => `${formatDetectionClass(d.class).title} (${d.confidence}%)`)
+            .map(
+              (d) =>
+                `${formatDetectionClass(d.class).title} (${d.confidence}%)`
+            )
             .join(', ')
-        : 'No cyst or lesion regions detected';
+        : 'No regions flagged by the detection model';
 
     if (typeof onShareScanWithDoctor === 'function') {
       onShareScanWithDoctor({
         fileName: result.fileName,
-        notes: `${result.scanType} AI Cyst Detection summary: ${result.count} region(s) flagged — ${summaryClasses}.`,
+        notes: `${result.scanType} AI screening result: ${summaryClasses}. This is a preliminary AI prediction and requires medical review.`,
         count: result.count,
       });
     }
+
     onNavigate('consult-doctor');
   };
 
@@ -274,10 +383,12 @@ export default function CystDetectionView({
           <div className="page-icon-circle">
             <ScanSearch size={20} />
           </div>
+
           <div>
             <h2 className="page-title">Cyst Detection</h2>
             <p className="page-subtitle">
-              AI-assisted ovarian &amp; pelvic scan screening for {patient.name}
+              AI-assisted ovarian &amp; pelvic scan screening for{' '}
+              {patient?.name || 'Patient'}
             </p>
           </div>
         </div>
@@ -286,6 +397,7 @@ export default function CystDetectionView({
           <div className={`cyst-status-pill ${apiStatus}`}>
             <span className="cyst-status-dot" />
             <span>{statusLabel}</span>
+
             <button
               type="button"
               className="cyst-status-refresh"
@@ -308,16 +420,24 @@ export default function CystDetectionView({
       </div>
 
       <div className="cyst-workspace-grid">
-        {/* Left Card: Upload & Controls */}
-        <section className="card cyst-upload-card" aria-label="Upload medical scan">
+
+        {/* UPLOAD SECTION */}
+        <section
+          className="card cyst-upload-card"
+          aria-label="Upload medical scan"
+        >
           <h3 className="card-title" style={{ marginBottom: 0 }}>
             Upload Scan Image
           </h3>
 
           <div className="form-group" style={{ marginBottom: 0 }}>
-            <label className="form-label" htmlFor="cyst-scan-type">
+            <label
+              className="form-label"
+              htmlFor="cyst-scan-type"
+            >
               Scan Type
             </label>
+
             <select
               id="cyst-scan-type"
               className="form-select"
@@ -353,12 +473,17 @@ export default function CystDetectionView({
             <div className="cyst-dropzone-icon">
               <Upload size={24} />
             </div>
+
             <p className="cyst-dropzone-title">
-              {selectedFile ? 'Replace Scan Image' : 'Drop scan image here or click to browse'}
+              {selectedFile
+                ? 'Replace Scan Image'
+                : 'Drop scan image here or click to browse'}
             </p>
+
             <p className="cyst-dropzone-hint">
               Supports JPG, JPEG, PNG, or WEBP up to 10 MB
             </p>
+
             <input
               ref={fileInputRef}
               type="file"
@@ -369,37 +494,52 @@ export default function CystDetectionView({
           </div>
 
           {previewUrl && selectedFile && (
-            <>
-              <div className="cyst-preview-frame">
-                <img
-                  src={previewUrl}
-                  alt={`Preview of ${selectedFile.name}`}
-                  className="cyst-preview-img"
-                />
-              </div>
+  <>
+    <div className="cyst-preview-frame">
+      <img
+        src={previewUrl}
+        alt={`Preview of ${selectedFile.name}`}
+        className="cyst-preview-img"
+      />
+    </div>
 
-              <div className="cyst-file-meta">
-                <div className="cyst-file-info">
-                  <div className="cyst-file-name">{selectedFile.name}</div>
-                  <div className="cyst-file-size">
-                    {formatBytes(selectedFile.size)} • {scanType}
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  className="btn-ghost"
-                  onClick={handleClear}
-                  disabled={isAnalyzing}
-                >
-                  <Trash2 size={15} /> Remove
-                </button>
-              </div>
-            </>
-          )}
+    <button
+      type="button"
+      className="cyst-replace-image-btn"
+      onClick={() => fileInputRef.current?.click()}
+      disabled={isAnalyzing}
+    >
+      <Upload size={16} />
+      Replace Scan Image
+    </button>
 
+    <div className="cyst-file-meta">
+      <div className="cyst-file-info">
+        <div className="cyst-file-name">
+          {selectedFile.name}
+        </div>
+        <div className="cyst-file-size">
+          {formatBytes(selectedFile.size)} • {scanType}
+        </div>
+      </div>
+
+      <button
+        type="button"
+        className="btn-ghost"
+        onClick={handleClear}
+        disabled={isAnalyzing}
+      >
+        <Trash2 size={15} /> Remove
+      </button>
+    </div>
+  </>
+)}
           {errorMsg && (
             <div className="cyst-error-box" role="alert">
-              <AlertCircle size={18} style={{ flexShrink: 0, marginTop: 1 }} />
+              <AlertCircle
+                size={18}
+                style={{ flexShrink: 0, marginTop: 1 }}
+              />
               <span>{errorMsg}</span>
             </div>
           )}
@@ -410,10 +550,16 @@ export default function CystDetectionView({
               className="btn-primary"
               onClick={handleRunDetection}
               disabled={!selectedFile || isAnalyzing}
-              style={!selectedFile || isAnalyzing ? { opacity: 0.7, cursor: 'not-allowed' } : undefined}
+              style={
+                !selectedFile || isAnalyzing
+                  ? { opacity: 0.7, cursor: 'not-allowed' }
+                  : undefined
+              }
             >
               <ScanSearch size={17} />
-              {isAnalyzing ? 'Analyzing Scan...' : 'Run Cyst Detection'}
+              {isAnalyzing
+                ? 'Analyzing Scan...'
+                : 'Run Cyst Detection'}
             </button>
 
             {selectedFile && (
@@ -429,33 +575,42 @@ export default function CystDetectionView({
           </div>
 
           <div className="cyst-privacy-note">
-            <ShieldCheck size={16} style={{ color: 'var(--purple-main)', flexShrink: 0 }} />
+            <ShieldCheck
+              size={16}
+              style={{
+                color: 'var(--purple-main)',
+                flexShrink: 0,
+              }}
+            />
             <span>
-              Uploaded images are analyzed by your local detection API and removed immediately after prediction.
+              Uploaded images are analyzed by the AI API. Avoid uploading identifiable medical information.
             </span>
           </div>
         </section>
 
-        {/* Right Card: Analysis & Annotated Result */}
-        <section className="card cyst-result-card" aria-label="Detection results">
+        {/* RESULTS SECTION */}
+        <section
+          className="card cyst-result-card"
+          aria-label="Detection results"
+        >
           <div className="cyst-result-header">
             <h3 className="card-title" style={{ marginBottom: 0 }}>
               Detection Results
             </h3>
 
             {result && (
-              <span className={`status-badge ${result.count > 0 ? 'attention' : 'low'}`}>
-                {result.count > 0 ? (
-                  <>
-                    <AlertCircle size={14} />
-                    {result.count} Region{result.count > 1 ? 's' : ''} Flagged
-                  </>
-                ) : (
-                  <>
-                    <CheckCircle2 size={14} />
-                    No Regions Flagged
-                  </>
-                )}
+              <span
+                className={`status-badge ${
+                  result.isClassification || result.count > 0
+                    ? 'attention'
+                    : 'low'
+                }`}
+              >
+                {result.isClassification
+                  ? 'AI Classification Complete'
+                  : result.count > 0
+                    ? `${result.count} Region(s) Flagged`
+                    : 'No Regions Flagged'}
               </span>
             )}
           </div>
@@ -463,9 +618,11 @@ export default function CystDetectionView({
           {isAnalyzing && (
             <div className="cyst-loading-box">
               <div className="cyst-spinner" />
-              <p className="cyst-empty-title">Running AI Cyst Detection...</p>
+              <p className="cyst-empty-title">
+                Running AI Cyst Detection...
+              </p>
               <p className="cyst-empty-desc">
-                Evaluating pelvic structures and generating annotated confidence overlays.
+                Evaluating the uploaded image.
               </p>
             </div>
           )}
@@ -475,11 +632,18 @@ export default function CystDetectionView({
               <div className="cyst-empty-badge">
                 <ImageIcon size={28} />
               </div>
+
               <div>
-                <p className="cyst-empty-title">Ready for Scan Analysis</p>
-                <p className="cyst-empty-desc" style={{ marginTop: 6 }}>
-                  Upload an ultrasound or clinical image on the left and click{' '}
-                  <strong>Run Cyst Detection</strong> to view highlighted regions and confidence scores.
+                <p className="cyst-empty-title">
+                  Ready for Scan Analysis
+                </p>
+
+                <p
+                  className="cyst-empty-desc"
+                  style={{ marginTop: 6 }}
+                >
+                  Upload an ultrasound or clinical image and click{' '}
+                  <strong>Run Cyst Detection</strong> to view the AI result.
                 </p>
               </div>
 
@@ -487,17 +651,21 @@ export default function CystDetectionView({
                 <div className="cyst-step-chip">
                   <span className="cyst-step-num">1</span>
                   <div className="cyst-step-label">Upload Scan</div>
-                  <div className="cyst-step-sub">JPG, PNG, or WEBP image</div>
+                  <div className="cyst-step-sub">JPG, PNG, or WEBP</div>
                 </div>
+
                 <div className="cyst-step-chip">
                   <span className="cyst-step-num">2</span>
-                  <div className="cyst-step-label">YOLO Screening</div>
-                  <div className="cyst-step-sub">Detects &amp; boxes lesion zones</div>
+                  <div className="cyst-step-label">AI Screening</div>
+                  <div className="cyst-step-sub">
+                    Classification or detection
+                  </div>
                 </div>
+
                 <div className="cyst-step-chip">
                   <span className="cyst-step-num">3</span>
                   <div className="cyst-step-label">Doctor Review</div>
-                  <div className="cyst-step-sub">Share summary with Dr. Mehta</div>
+                  <div className="cyst-step-sub">Medical interpretation</div>
                 </div>
               </div>
             </div>
@@ -506,30 +674,42 @@ export default function CystDetectionView({
           {!isAnalyzing && result && (
             <>
               <div className="cyst-result-header">
-                <div className="pill-tabs" role="tablist" aria-label="Scan view mode">
+                <div
+                  className="pill-tabs"
+                  role="tablist"
+                  aria-label="Scan view mode"
+                >
                   <button
                     type="button"
                     role="tab"
                     aria-selected={viewMode === 'annotated'}
-                    className={`pill-tab ${viewMode === 'annotated' ? 'active' : ''}`}
+                    className={`pill-tab ${
+                      viewMode === 'annotated' ? 'active' : ''
+                    }`}
                     onClick={() => setViewMode('annotated')}
                   >
                     Annotated
                   </button>
+
                   <button
                     type="button"
                     role="tab"
                     aria-selected={viewMode === 'original'}
-                    className={`pill-tab ${viewMode === 'original' ? 'active' : ''}`}
+                    className={`pill-tab ${
+                      viewMode === 'original' ? 'active' : ''
+                    }`}
                     onClick={() => setViewMode('original')}
                   >
                     Original
                   </button>
+
                   <button
                     type="button"
                     role="tab"
                     aria-selected={viewMode === 'split'}
-                    className={`pill-tab ${viewMode === 'split' ? 'active' : ''}`}
+                    className={`pill-tab ${
+                      viewMode === 'split' ? 'active' : ''
+                    }`}
                     onClick={() => setViewMode('split')}
                   >
                     Side-by-Side
@@ -539,62 +719,174 @@ export default function CystDetectionView({
                 <button
                   type="button"
                   className="btn-secondary"
-                  style={{ padding: '7px 13px', fontSize: '0.84rem' }}
+                  style={{
+                    padding: '7px 13px',
+                    fontSize: '0.84rem',
+                  }}
                   onClick={handleDownloadAnnotated}
                 >
-                  <Download size={14} /> Download Annotated
+                  <Download size={14} /> Download Image
                 </button>
               </div>
 
-              <div className={`cyst-viewer-grid ${viewMode === 'split' ? 'split' : ''}`}>
-                {(viewMode === 'original' || viewMode === 'split') && (
+              <div
+                className={`cyst-viewer-grid ${
+                  viewMode === 'split' ? 'split' : ''
+                }`}
+              >
+                {(viewMode === 'original' ||
+                  viewMode === 'split') && (
                   <div className="cyst-image-panel">
-                    <div className="cyst-image-panel-label">Original Scan</div>
-                    <img src={result.originalUrl} alt="Original uploaded scan" />
+                    <div className="cyst-image-panel-label">
+                      Original Scan
+                    </div>
+
+                    <img
+                      src={result.originalUrl}
+                      alt="Original uploaded scan"
+                    />
                   </div>
                 )}
 
-                {(viewMode === 'annotated' || viewMode === 'split') && (
+                {(viewMode === 'annotated' ||
+                  viewMode === 'split') && (
                   <div className="cyst-image-panel">
-                    <div className="cyst-image-panel-label">AI Annotated Output</div>
-                    <img src={result.annotatedDataUrl} alt="AI cyst detection annotated output" />
+                    <div className="cyst-image-panel-label">
+                      AI Output
+                    </div>
+
+                    <img
+                      src={result.annotatedDataUrl}
+                      alt="AI screening output"
+                    />
                   </div>
                 )}
               </div>
 
+              {/* RESULT METRICS */}
               <div className="cyst-metrics-row">
                 <div className="cyst-metric-box">
-                  <div className="cyst-metric-label">Detected Regions</div>
-                  <div className="cyst-metric-value">{result.count}</div>
-                </div>
-                <div className="cyst-metric-box">
-                  <div className="cyst-metric-label">Highest Confidence</div>
+                  <div className="cyst-metric-label">
+                    {result.isClassification
+                      ? 'Predicted Class'
+                      : 'Detected Regions'}
+                  </div>
+
                   <div className="cyst-metric-value">
-                    {result.count > 0 ? `${result.topConfidence}%` : '—'}
+                    {result.isClassification
+                      ? result.predictedClass
+                      : result.count}
                   </div>
                 </div>
+
                 <div className="cyst-metric-box">
-                  <div className="cyst-metric-label">Screening Status</div>
-                  <div className="cyst-metric-value" style={{ fontSize: '0.98rem' }}>
-                    {result.count > 0 ? 'Doctor Review Advised' : 'No Findings'}
+                  <div className="cyst-metric-label">
+                    Confidence
+                  </div>
+
+                  <div className="cyst-metric-value">
+                    {result.topConfidence > 0
+                      ? `${result.topConfidence.toFixed(2)}%`
+                      : '—'}
+                  </div>
+                </div>
+
+                <div className="cyst-metric-box">
+                  <div className="cyst-metric-label">
+                    Screening Status
+                  </div>
+
+                  <div
+                    className="cyst-metric-value"
+                    style={{ fontSize: '0.98rem' }}
+                  >
+                    {result.isClassification
+                      ? 'Review Required'
+                      : result.count > 0
+                        ? 'Review Required'
+                        : 'No Regions Flagged'}
                   </div>
                 </div>
               </div>
 
-              {result.detections.length > 0 ? (
+              {/* CLASSIFICATION OR DETECTION DETAILS */}
+              {result.isClassification ? (
+                <div className="cyst-findings-list">
+                  <div className="cyst-finding-item">
+                    <div className="cyst-finding-top">
+                      <div>
+                        <span className="cyst-finding-name">
+                          {result.predictedClass}
+                        </span>
+
+                        <span className="cyst-finding-tag">
+                          Ultrasound Classification
+                        </span>
+                      </div>
+
+                      <span className="cyst-confidence-val">
+                        {result.classificationConfidence.toFixed(2)}% confidence
+                      </span>
+                    </div>
+
+                    <div className="cyst-confidence-track">
+                      <div
+                        className="cyst-confidence-fill"
+                        style={{
+                          width: `${Math.min(
+                            100,
+                            Math.max(
+                              0,
+                              result.classificationConfidence
+                            )
+                          )}%`,
+                        }}
+                      />
+                    </div>
+                  </div>
+
+                  <p className="cyst-empty-desc">
+                    This is a preliminary AI model classification,
+                    not a confirmed medical diagnosis. Please consult
+                    a qualified medical professional.
+                  </p>
+                </div>
+              ) : result.detections.length > 0 ? (
                 <div className="cyst-findings-list">
                   {result.detections.map((det, idx) => {
-                    const formatted = formatDetectionClass(det.class);
-                    const pct = Math.max(0, Math.min(100, Number(det.confidence) || 0));
+                    const formatted = formatDetectionClass(
+                      det.class
+                    );
+
+                    const pct = Math.max(
+                      0,
+                      Math.min(
+                        100,
+                        Number(det.confidence) || 0
+                      )
+                    );
+
                     return (
-                      <div key={`${det.class}-${idx}`} className="cyst-finding-item">
+                      <div
+                        key={`${det.class}-${idx}`}
+                        className="cyst-finding-item"
+                      >
                         <div className="cyst-finding-top">
                           <div>
-                            <span className="cyst-finding-name">{formatted.title}</span>
-                            <span className="cyst-finding-tag">{formatted.tag}</span>
+                            <span className="cyst-finding-name">
+                              {formatted.title}
+                            </span>
+
+                            <span className="cyst-finding-tag">
+                              {formatted.tag}
+                            </span>
                           </div>
-                          <span className="cyst-confidence-val">{pct}% confidence</span>
+
+                          <span className="cyst-confidence-val">
+                            {pct}% confidence
+                          </span>
                         </div>
+
                         <div className="cyst-confidence-track">
                           <div
                             className="cyst-confidence-fill"
@@ -606,10 +898,20 @@ export default function CystDetectionView({
                   })}
                 </div>
               ) : (
-                <div className="cyst-privacy-note" style={{ background: 'var(--bg-mint-soft)' }}>
-                  <CheckCircle2 size={17} style={{ color: 'var(--success)', flexShrink: 0 }} />
+                <div
+                  className="cyst-privacy-note"
+                  style={{ background: 'var(--bg-mint-soft)' }}
+                >
+                  <CheckCircle2
+                    size={17}
+                    style={{
+                      color: 'var(--success)',
+                      flexShrink: 0,
+                    }}
+                  />
+
                   <span>
-                    No suspicious cyst or endometriotic regions exceeded the detection threshold in this scan.
+                    No regions were returned by the detection model.
                   </span>
                 </div>
               )}
@@ -620,8 +922,10 @@ export default function CystDetectionView({
                   className="btn-primary"
                   onClick={handleShareWithDoctor}
                 >
-                  <Stethoscope size={16} /> Share Scan Summary with Dr. Mehta
+                  <Stethoscope size={16} />
+                  Share Scan Summary with Dr. Mehta
                 </button>
+
                 <button
                   type="button"
                   className="btn-secondary"
@@ -635,14 +939,26 @@ export default function CystDetectionView({
         </section>
       </div>
 
+      {/* SCAN HISTORY */}
       {scanHistory.length > 0 && (
         <section className="card" aria-label="Session scan history">
-          <div className="page-title-wrap" style={{ marginBottom: 14 }}>
-            <Activity size={18} style={{ color: 'var(--purple-main)' }} />
-            <h3 className="card-title" style={{ marginBottom: 0 }}>
+          <div
+            className="page-title-wrap"
+            style={{ marginBottom: 14 }}
+          >
+            <Activity
+              size={18}
+              style={{ color: 'var(--purple-main)' }}
+            />
+
+            <h3
+              className="card-title"
+              style={{ marginBottom: 0 }}
+            >
               Recent Scans This Session
             </h3>
           </div>
+
           <div className="cyst-history-list">
             {scanHistory.map((item) => (
               <button
@@ -656,10 +972,17 @@ export default function CystDetectionView({
                   alt={item.fileName}
                   className="cyst-history-thumb"
                 />
+
                 <div className="cyst-history-meta">
-                  <div className="cyst-history-file">{item.fileName}</div>
+                  <div className="cyst-history-file">
+                    {item.fileName}
+                  </div>
+
                   <div className="cyst-history-sub">
-                    {item.count} finding{item.count === 1 ? '' : 's'} • {item.timestamp}
+                    {item.isClassification
+                      ? item.predictedClass
+                      : `${item.count} finding(s)`}{' '}
+                    • {item.timestamp}
                   </div>
                 </div>
               </button>
@@ -668,17 +991,30 @@ export default function CystDetectionView({
         </section>
       )}
 
+      {/* MEDICAL DISCLAIMER */}
       <div className="info-banner">
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 10,
+          }}
+        >
           <AlertCircle size={19} />
+
           <span>
-            AI cyst detection is a preliminary screening aid and does not replace a certified radiologist or gynecologist evaluation.
+            AI cyst screening is a preliminary aid and does not
+            replace a certified radiologist or gynecologist evaluation.
           </span>
         </div>
+
         <button
           type="button"
           className="btn-primary"
-          style={{ padding: '8px 16px', fontSize: '0.86rem' }}
+          style={{
+            padding: '8px 16px',
+            fontSize: '0.86rem',
+          }}
           onClick={() => onNavigate('consult-doctor')}
         >
           Consult Dr. Mehta

@@ -518,3 +518,616 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* ==========================================
+   CYST DETECTION - LAYOUT OVERFLOW FIX
+========================================== */
+
+/* Prevent width overflow */
+.cyst-workspace-grid,
+.cyst-workspace-grid *,
+.cyst-upload-card,
+.cyst-result-card {
+  box-sizing: border-box;
+}
+
+.cyst-workspace-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(280px, 0.95fr);
+  align-items: start;
+  gap: 22px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  margin: 0;
+}
+
+/* Upload and result cards */
+.cyst-upload-card,
+.cyst-result-card {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  padding: 22px;
+  border-radius: 20px;
+}
+
+/* Header alignment */
+.page-header:has(.cyst-header-actions) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.page-header:has(.cyst-header-actions) .page-title-wrap {
+  flex: 1 1 300px;
+  min-width: 0;
+}
+
+.cyst-header-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+  max-width: 100%;
+  min-width: 0;
+}
+
+/* Scan type selection */
+.cyst-upload-card .form-group,
+.cyst-upload-card .form-select {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+/* Upload area */
+.cyst-dropzone {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 180px;
+  padding: 25px 15px;
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+.cyst-dropzone-title,
+.cyst-dropzone-hint {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+/* Uploaded image preview */
+.cyst-preview-frame {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 14px;
+}
+
+.cyst-preview-img {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  max-height: 430px;
+  object-fit: contain;
+}
+
+/* File information */
+.cyst-file-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.cyst-file-info {
+  flex: 1 1 150px;
+  min-width: 0;
+}
+
+.cyst-file-name {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+/* Upload buttons */
+.cyst-upload-actions,
+.cyst-result-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.cyst-upload-actions button,
+.cyst-result-actions button {
+  max-width: 100%;
+  min-width: 0;
+  white-space: normal;
+}
+
+/* Results header */
+.cyst-result-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.cyst-result-header > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* Result tabs */
+.pill-tabs {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.pill-tab {
+  min-width: 0;
+  max-width: 100%;
+  padding: 10px 12px;
+  white-space: normal;
+}
+
+/* Annotated image viewer */
+.cyst-viewer-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  margin-top: 15px;
+}
+
+.cyst-viewer-grid.split {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.cyst-image-panel {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 14px;
+}
+
+.cyst-image-panel img {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  max-height: 430px;
+  object-fit: contain;
+}
+
+.cyst-image-panel-label {
+  overflow-wrap: anywhere;
+}
+
+/* Result metrics */
+.cyst-metrics-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  margin-top: 15px;
+}
+
+.cyst-metric-box {
+  min-width: 0;
+  max-width: 100%;
+  padding: 13px 10px;
+  overflow-wrap: anywhere;
+}
+
+.cyst-metric-value {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+/* Finding details */
+.cyst-findings-list {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  margin-top: 15px;
+}
+
+.cyst-finding-item {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.cyst-finding-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  min-width: 0;
+}
+
+.cyst-finding-name {
+  overflow-wrap: anywhere;
+}
+
+.cyst-confidence-val {
+  overflow-wrap: anywhere;
+}
+
+/* Empty results */
+.cyst-empty-state,
+.cyst-loading-box {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.cyst-steps-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  width: 100%;
+  max-width: 100%;
+}
+
+.cyst-step-chip {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Privacy and error messages */
+.cyst-privacy-note,
+.cyst-error-box {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
+}
+
+.cyst-privacy-note span,
+.cyst-error-box span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Scan history */
+.cyst-history-list,
+.cyst-history-card {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.cyst-history-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.cyst-history-meta {
+  min-width: 0;
+  flex: 1;
+}
+
+.cyst-history-file {
+  overflow-wrap: anywhere;
+}
+
+/* ==========================================
+   TABLET
+========================================== */
+
+@media (max-width: 1050px) {
+  .cyst-workspace-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+
+  .cyst-upload-card,
+  .cyst-result-card {
+    width: 100%;
+  }
+
+  .cyst-image-panel img {
+    max-height: 400px;
+  }
+}
+
+/* ==========================================
+   MOBILE
+========================================== */
+
+@media (max-width: 650px) {
+  .cyst-workspace-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 15px;
+  }
+
+  .cyst-upload-card,
+  .cyst-result-card {
+    padding: 16px;
+    border-radius: 16px;
+  }
+
+  .page-header:has(.cyst-header-actions) {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .cyst-header-actions {
+    justify-content: flex-start;
+    width: 100%;
+  }
+
+  .cyst-dropzone {
+    min-height: 150px;
+    padding: 20px 12px;
+  }
+
+  .cyst-metrics-row {
+    gap: 7px;
+  }
+
+  .cyst-metric-box {
+    padding: 11px 7px;
+  }
+
+  .cyst-metric-value {
+    font-size: 14px;
+  }
+
+  .cyst-viewer-grid.split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cyst-steps-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cyst-result-header {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .cyst-upload-actions,
+  .cyst-result-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .cyst-upload-actions button,
+  .cyst-result-actions button {
+    width: 100%;
+  }
+
+  .cyst-file-meta {
+    align-items: flex-start;
+  }
+
+  .cyst-image-panel img {
+    max-height: 320px;
+  }
+}
+
+/* Prevent horizontal overflow in this page */
+.cyst-workspace-grid,
+.cyst-upload-card,
+.cyst-result-card {
+  overflow-wrap: anywhere;
+}
+/* Keep upload and results cards aligned */
+.cyst-workspace-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(320px, 0.95fr);
+  align-items: start;
+  gap: 22px;
+  width: 100%;
+  min-width: 0;
+}
+
+.cyst-upload-card,
+.cyst-result-card {
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.cyst-upload-card > *,
+.cyst-result-card > * {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+/* Uploaded image stays inside its card */
+.cyst-preview-frame {
+  width: 100%;
+  height: 300px;
+  max-width: 100%;
+  margin-top: 18px;
+  overflow: hidden;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #21182a;
+  box-sizing: border-box;
+}
+
+.cyst-preview-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  object-fit: contain;
+}
+
+/* Replace button below uploaded image */
+.cyst-replace-image-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  margin-top: 12px;
+  padding: 11px 16px;
+  border: 1px solid #d9c5e9;
+  border-radius: 12px;
+  background: #f7effc;
+  color: #70418a;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.cyst-replace-image-btn:hover {
+  background: #eee0f8;
+}
+
+.cyst-replace-image-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Prevent long filenames and content from overflowing */
+.cyst-file-meta {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  margin-top: 12px;
+}
+
+.cyst-file-info {
+  min-width: 0;
+  flex: 1;
+}
+
+.cyst-file-name {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.cyst-viewer-grid {
+  width: 100%;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+.cyst-image-panel {
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.cyst-image-panel img {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  max-height: 360px;
+  object-fit: contain;
+}
+
+.cyst-metrics-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  width: 100%;
+}
+
+.cyst-metric-box {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  box-sizing: border-box;
+}
+
+.cyst-result-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  width: 100%;
+}
+
+.cyst-result-actions button {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* Tablet and mobile layout */
+@media (max-width: 900px) {
+  .cyst-workspace-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cyst-preview-frame {
+    height: 260px;
+  }
+}
+
+@media (max-width: 600px) {
+  .cyst-metrics-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cyst-preview-frame {
+    height: 220px;
+  }
+
+  .cyst-result-actions {
+    flex-direction: column;
+  }
+
+  .cyst-result-actions button {
+    width: 100%;
+  }
+}
