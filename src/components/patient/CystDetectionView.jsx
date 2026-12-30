@@ -94,6 +94,7 @@ export default function CystDetectionView({
   const [result, setResult] = useState(null);
   const [viewMode, setViewMode] = useState('annotated');
   const [scanHistory, setScanHistory] = useState([]);
+  const [showHealthReport, setShowHealthReport] = useState(false);
 
   // Check backend health
   const checkApiHealth = useCallback(async (signal) => {
@@ -273,6 +274,7 @@ const scanEntry = {
   timestamp: new Date().toLocaleTimeString([], {
     hour: '2-digit',
     minute: '2-digit',
+    scanDate: new Date().toLocaleDateString(),
   }),
   originalUrl: previewUrl,
   annotatedDataUrl,
@@ -926,13 +928,15 @@ const scanEntry = {
                   Share Scan Summary with Dr. Mehta
                 </button>
 
-                <button
-                  type="button"
-                  className="btn-secondary"
-                  onClick={() => onNavigate('health-report')}
-                >
-                  Open Health Report <ArrowRight size={15} />
-                </button>
+              <button
+  type="button"
+  className="btn-secondary"
+  onClick={() => setShowHealthReport(true)}
+>
+  <Activity size={16} />
+  View Health Report
+  <ArrowRight size={15} />
+</button>
               </div>
             </>
           )}

@@ -799,3 +799,92 @@
     flex-direction: column;
   }
 }
+/* Location search - ApniBaat */
+.cd-location-search-form {
+  display: flex;
+  align-items: stretch;
+  gap: 12px;
+  width: 100%;
+}
+
+.cd-location-search-input {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+  padding: 0 14px;
+  min-height: 46px;
+  background: #fff9fc;
+  border: 1.5px solid #ead7e8;
+  border-radius: 13px;
+  color: #986ba5;
+}
+
+.cd-location-search-input:focus-within {
+  border-color: #b879a6;
+  box-shadow: 0 0 0 3px rgba(184, 121, 166, 0.12);
+}
+
+.cd-location-search-input input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #49354e;
+  font: inherit;
+  font-size: 0.9rem;
+}
+
+.cd-location-search-input input::placeholder {
+  color: #a998aa;
+}
+
+.cd-location-search-form button {
+  min-height: 46px;
+  white-space: nowrap;
+}
+
+.cd-location-search-examples {
+  color: var(--text-muted);
+  font-size: 0.76rem;
+  margin-top: -7px;
+}
+
+.cd-current-location-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-top: 13px;
+  border-top: 1px dashed var(--border-soft);
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+}
+
+.cd-real-card .cd-doc-qual {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 600px) {
+  .cd-location-search-form {
+    flex-direction: column;
+  }
+
+  .cd-location-search-form button {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .cd-current-location-row {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .cd-current-location-row button {
+    width: 100%;
+    justify-content: center;
+  }
+}
