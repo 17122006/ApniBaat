@@ -14,6 +14,8 @@ BASE = os.path.dirname(os.path.abspath(__file__))
 MODELS = os.path.join(BASE, "models")
 
 LAP_MODEL = YOLO(os.path.join(MODELS, "best.pt"))
+
+# YOLOv8 segmentation model
 US_MODEL = YOLO(os.path.join(MODELS, "ovarian_ultrasound.pt"))
 
 @app.route("/")
@@ -25,60 +27,102 @@ def health():
     return jsonify({
         "status": "online",
         "laparoscopic_model": "ready",
-        "ultrasound_model": "ready"
+        "ultrasound_model": "ready",
+        "ultrasound_model_type": "segmentation"
     })
 
-def encode_image(path):
-    img = cv2.imread(path)
+def encode_image(img):
     if img is None:
         raise ValueError("Invalid image")
     _, buffer = cv2.imencode(".jpg", img)
     return base64.b64encode(buffer).decode("utf-8")
 
+
 @app.route("/predict-ultrasound", methods=["POST"])
 def predict_ultrasound():
+
     if "image" not in request.files:
-        return jsonify({"success": False, "error": "Upload an image"}), 400
+        return jsonify({
+            "success": False,
+            "error": "Upload an image"
+        }), 400
 
     file = request.files["image"]
     ext = os.path.splitext(file.filename)[1].lower()
 
     if ext not in [".jpg", ".jpeg", ".png", ".webp"]:
-        return jsonify({"success": False, "error": "Invalid image format"}), 400
+        return jsonify({
+            "success": False,
+            "error": "Invalid image format"
+        }), 400
 
-    path = os.path.join(tempfile.gettempdir(), str(uuid.uuid4()) + ext)
+    path = os.path.join(
+        tempfile.gettempdir(),
+        str(uuid.uuid4()) + ext
+    )
 
     try:
         file.save(path)
 
-        results = US_MODEL.predict(path, verbose=False)
-        result = results[0]
+        result = US_MODEL.predict(
+            source=path,
+            conf=0.25,
+            verbose=False
+        )[0]
 
-        if result.probs is None:
-            return jsonify({
-                "success": False,
-                "error": "Loaded ultrasound model is not a classification model."
-            }), 500
+        detections = []
 
-        names = US_MODEL.names
-        class_id = int(result.probs.top1)
-        prediction = names[class_id]
-        confidence = round(float(result.probs.top1conf) * 100, 2)
+        if result.boxes is not None:
+            for box in result.boxes:
+                class_id = int(box.cls[0])
+                name = US_MODEL.names[class_id]
+                confidence = round(float(box.conf[0]) * 100, 2)
+
+                detections.append({
+                    "class": name,
+                    "confidence": confidence
+                })
+
+        # Highest-confidence prediction first
+        detections.sort(
+            key=lambda x: x["confidence"],
+            reverse=True
+        )
+
+        annotated = result.plot()
+
+        if len(detections) > 0:
+            prediction = detections[0]["class"]
+            confidence = detections[0]["confidence"]
+            status = (
+                "Normal ovary"
+                if prediction == "Ovary_Normal"
+                else "Abnormal region detected"
+            )
+        else:
+            prediction = "No region detected"
+            confidence = 0
+            status = "No region detected by the model"
 
         return jsonify({
             "success": True,
-            "model_type": "classification",
+            "model_type": "segmentation",
             "prediction": prediction,
             "predicted_class": prediction,
             "confidence": confidence,
-            "detections": [],
-            "count": 0,
-            "annotated_image": encode_image(path)
+            "status": status,
+            "detections": detections,
+            "count": len(detections),
+            "annotated_image": encode_image(annotated),
+            "message": "Please consult a gynaecologist for medical interpretation."
         })
 
     except Exception as e:
         print("Ultrasound error:", str(e))
-        return jsonify({"success": False, "error": str(e)}), 500
+        return jsonify({
+            "success": False,
+            "error": str(e)
+        }), 500
 
     finally:
         if os.path.exists(path):
@@ -87,44 +131,63 @@ def predict_ultrasound():
 
 @app.route("/predict", methods=["POST"])
 def predict():
+
     if "image" not in request.files:
-        return jsonify({"success": False, "error": "Upload an image"}), 400
+        return jsonify({
+            "success": False,
+            "error": "Upload an image"
+        }), 400
 
     file = request.files["image"]
     ext = os.path.splitext(file.filename)[1].lower()
 
     if ext not in [".jpg", ".jpeg", ".png", ".webp"]:
-        return jsonify({"success": False, "error": "Invalid image format"}), 400
+        return jsonify({
+            "success": False,
+            "error": "Invalid image format"
+        }), 400
 
-    path = os.path.join(tempfile.gettempdir(), str(uuid.uuid4()) + ext)
+    path = os.path.join(
+        tempfile.gettempdir(),
+        str(uuid.uuid4()) + ext
+    )
 
     try:
         file.save(path)
-        result = LAP_MODEL.predict(path, conf=0.25, verbose=False)[0]
+
+        result = LAP_MODEL.predict(
+            path,
+            conf=0.25,
+            verbose=False
+        )[0]
 
         detections = []
 
         if result.boxes is not None:
             for box in result.boxes:
                 cid = int(box.cls[0])
+
                 detections.append({
                     "class": LAP_MODEL.names[cid],
-                    "confidence": round(float(box.conf[0]) * 100, 2)
+                    "confidence": round(
+                        float(box.conf[0]) * 100, 2
+                    )
                 })
-
-        _, buffer = cv2.imencode(".jpg", result.plot())
 
         return jsonify({
             "success": True,
             "model_type": "detection",
             "detections": detections,
             "count": len(detections),
-            "annotated_image": base64.b64encode(buffer).decode("utf-8")
+            "annotated_image": encode_image(result.plot())
         })
 
     except Exception as e:
         print("Detection error:", str(e))
-        return jsonify({"success": False, "error": str(e)}), 500
+        return jsonify({
+            "success": False,
+            "error": str(e)
+        }), 500
 
     finally:
         if os.path.exists(path):
